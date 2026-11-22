@@ -184,12 +184,6 @@ export const ControlPanel: React.FC<ControlPanelProps> = React.memo(({
                 className="h-full w-full origin-left will-change-transform bg-gradient-to-r from-amber-500 to-emerald-400 transition-transform duration-75"
                 style={{ transform: `scaleX(${openHoldProgress / 100})` }}
               />
-              {!isFinalDoor && (
-                <div
-                  className="absolute top-0 bottom-0 w-0.5 bg-amber-300/80 z-10"
-                  style={{ left: '60.2%' }}
-                />
-              )}
             </div>
           </div>
 
@@ -408,23 +402,12 @@ export const ControlPanel: React.FC<ControlPanelProps> = React.memo(({
             </span>
           </motion.button>
 
-          {/* 長押しゲージバー（深覗きポイント目盛り付き） */}
+          {/* 長押しゲージバー */}
           <div className="relative w-full bg-stone-950 border border-stone-800 h-2.5 rounded-xs overflow-hidden p-0.5">
             <div
-              className={`h-full w-full origin-left will-change-transform transition-transform duration-75 ${
-                doorOpenPercent >= 65
-                  ? 'bg-gradient-to-r from-amber-400 to-emerald-300'
-                  : 'bg-gradient-to-r from-amber-500 to-emerald-400'
-              }`}
+              className="h-full w-full origin-left will-change-transform bg-gradient-to-r from-amber-500 to-emerald-400 transition-transform duration-75"
               style={{ transform: `scaleX(${openHoldProgress / 100})` }}
             />
-            {!isFinalDoor && (
-              <div
-                title="身元照合ライン"
-                className="absolute top-0 bottom-0 w-0.5 bg-amber-300/80 z-10"
-                style={{ left: '60.2%' }}
-              />
-            )}
           </div>
         </div>
 

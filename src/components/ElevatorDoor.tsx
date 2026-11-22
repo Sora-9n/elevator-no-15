@@ -13,7 +13,6 @@ interface ElevatorDoorProps {
   currentVisitor: VisitorData | null;
   closeClicksRemaining: number;
   isHoldingOpen: boolean;
-  isPeekTransformed: boolean;
   movingEvent: MovingCabinEvent | null;
   isFanOn: boolean;
   isArrivingFlash: boolean;
@@ -29,7 +28,6 @@ export const ElevatorDoor: React.FC<ElevatorDoorProps> = React.memo(({
   currentVisitor,
   closeClicksRemaining,
   isHoldingOpen,
-  isPeekTransformed,
   movingEvent,
   isFanOn,
   isArrivingFlash,
@@ -80,7 +78,6 @@ export const ElevatorDoor: React.FC<ElevatorDoorProps> = React.memo(({
           doorOpenPercent={doorOpenPercent}
           closeClicksRemaining={closeClicksRemaining}
           isHoldingOpen={isHoldingOpen}
-          isPeekTransformed={isPeekTransformed}
         />
 
         {/* 手前のレイヤー：左側の金属扉（GPU translate3dで描画） */}
@@ -678,8 +675,8 @@ export const ElevatorDoor: React.FC<ElevatorDoorProps> = React.memo(({
               </p>
             </div>
 
-            {/* 15F / 10F / 5F：管理室通達とは無関係に発見・滑り込んでくる前任者の断片メモ */}
-            {currentFloorMemo && onOpenMemo && (
+            {/* 15F待機所のみ：足元に落ちている紙片（1周目：業務日誌の切れ端 ／ 2周目以降：血塗られた走り書き） */}
+            {floor === 15 && currentFloorMemo && onOpenMemo && (
               <motion.button
                 id="prepare-scrap-memo-btn"
                 key={currentFloorMemo.id}
@@ -688,13 +685,30 @@ export const ElevatorDoor: React.FC<ElevatorDoorProps> = React.memo(({
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.3, duration: 0.38 }}
                 onClick={() => onOpenMemo(currentFloorMemo)}
-                className="bloody-scrap-paper border-2 border-red-900/90 px-3.5 py-2 max-w-sm w-full text-left shadow-[0_8px_25px_rgba(127,29,29,0.75)] pointer-events-auto cursor-pointer hover:brightness-105 transition-colors"
+                className={`border-2 px-3.5 py-2 max-w-sm w-full text-left pointer-events-auto cursor-pointer hover:brightness-105 transition-colors ${
+                  currentFloorMemo.variant === 'BLOODY'
+                    ? 'bloody-scrap-paper border-red-900/90 shadow-[0_8px_25px_rgba(127,29,29,0.75)]'
+                    : 'aged-paper border-stone-700 shadow-[0_8px_22px_rgba(0,0,0,0.75)]'
+                }`}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] sm:text-xs font-mincho font-black text-red-950">
-                    🩸 {STORY_TEXTS.notices.prepareDoorScrapLabel(floor)}
+                  <span
+                    className={`text-[11px] sm:text-xs font-mincho font-black ${
+                      currentFloorMemo.variant === 'BLOODY'
+                        ? 'text-red-950'
+                        : 'text-stone-950'
+                    }`}
+                  >
+                    {currentFloorMemo.variant === 'BLOODY' ? '🩸' : '📄'}{' '}
+                    {currentFloorMemo.prepareBannerLabel}
                   </span>
-                  <span className="shrink-0 bg-red-900 text-red-100 text-[9px] font-bold px-1.5 py-0.5 rounded-xs animate-pulse">
+                  <span
+                    className={`shrink-0 text-[9px] font-bold px-1.5 py-0.5 rounded-xs animate-pulse ${
+                      currentFloorMemo.variant === 'BLOODY'
+                        ? 'bg-red-900 text-red-100'
+                        : 'bg-stone-800 text-amber-200'
+                    }`}
+                  >
                     確認
                   </span>
                 </div>

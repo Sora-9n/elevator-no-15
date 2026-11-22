@@ -5,7 +5,7 @@ import { soundManager } from '../utils/SoundManager';
 
 interface NoticeBoardProps {
   rules: NoticeRule[];
-  scrapMemos: ScrapMemo[];
+  activeScrapMemo: ScrapMemo;
   currentFloor: number;
   readRuleIds: string[];
   onOpenRule: (rule: NoticeRule) => void;
@@ -15,7 +15,7 @@ interface NoticeBoardProps {
 
 export const NoticeBoard: React.FC<NoticeBoardProps> = React.memo(({
   rules,
-  scrapMemos,
+  activeScrapMemo,
   currentFloor,
   readRuleIds,
   onOpenRule,
@@ -28,11 +28,8 @@ export const NoticeBoard: React.FC<NoticeBoardProps> = React.memo(({
     [rules, currentFloor]
   );
 
-  // 現在の階層までに発見された前任者の断片メモ（15F:1枚 → 10F:2枚 → 5F:3枚）
-  const unlockedMemos = useMemo(
-    () => scrapMemos.filter((m) => currentFloor <= m.unlockedAtFloor),
-    [scrapMemos, currentFloor]
-  );
+  const isMemoUnread = !readRuleIds.includes(activeScrapMemo.id);
+  const isBloodyMemo = activeScrapMemo.variant === 'BLOODY';
 
   return (
     <aside className="w-full h-full flex flex-col justify-between p-2.5 metal-panel-surface border-r border-stone-800/90 relative z-20 overflow-hidden">
@@ -83,41 +80,44 @@ export const NoticeBoard: React.FC<NoticeBoardProps> = React.memo(({
         </div>
       </div>
 
-      {/* 下部：前任者の隙間の紙片一覧（15F / 10F / 5F） ＋ 運行手引書ボタン */}
+      {/* 下部：15F待機所で拾った紙片（1枚のみ・周回数で内容切替） ＋ 運行手引書ボタン */}
       <div className="pt-2 border-t border-stone-800 shrink-0 flex flex-col gap-1.5">
-        {unlockedMemos.length > 0 && (
-          <div className="flex flex-col gap-1">
-            <div className="flex items-center justify-between px-0.5 text-[10px] font-mincho text-red-300/80 font-bold">
-              <span>隙間の紙片（監視外）</span>
-              <span>{unlockedMemos.length}枚</span>
-            </div>
-            {unlockedMemos.map((memo) => {
-              const isMemoUnread = !readRuleIds.includes(memo.id);
-              return (
-                <button
-                  key={memo.id}
-                  id={`open-scrap-memo-${memo.id}`}
-                  type="button"
-                  onClick={() => {
-                    soundManager.playButtonClick('PAPER');
-                    onOpenMemo(memo);
-                  }}
-                  className="w-full py-1.5 px-2.5 rounded-xs bg-red-950/90 hover:bg-red-900/90 border border-red-800/90 text-red-200 text-[11px] font-mincho font-bold tracking-wider flex items-center justify-between gap-1.5 transition-colors cursor-pointer shadow-[0_2px_10px_rgba(127,29,29,0.45)]"
-                >
-                  <span className="flex items-center gap-1.5 min-w-0 truncate">
-                    <span className="shrink-0 text-[10px]">🩸</span>
-                    <span className="truncate">{memo.buttonLabel}</span>
-                  </span>
-                  {isMemoUnread && (
-                    <span className="shrink-0 bg-red-600 text-white text-[9px] font-black px-1.5 py-0.2 tracking-widest animate-pulse">
-                      未読
-                    </span>
-                  )}
-                </button>
-              );
-            })}
+        <div className="flex flex-col gap-1">
+          <div
+            className={`flex items-center justify-between px-0.5 text-[10px] font-mincho font-bold ${
+              isBloodyMemo ? 'text-red-300/85' : 'text-stone-400'
+            }`}
+          >
+            <span>15F 遺留紙片（監視外）</span>
           </div>
-        )}
+          <button
+            id={`open-scrap-memo-${activeScrapMemo.id}`}
+            type="button"
+            onClick={() => {
+              soundManager.playButtonClick('PAPER');
+              onOpenMemo(activeScrapMemo);
+            }}
+            className={`w-full py-1.5 px-2.5 rounded-xs border text-[11px] font-mincho font-bold tracking-wider flex items-center justify-between gap-1.5 transition-colors cursor-pointer ${
+              isBloodyMemo
+                ? 'bg-red-950/90 hover:bg-red-900/90 border-red-800/90 text-red-200 shadow-[0_2px_10px_rgba(127,29,29,0.45)]'
+                : 'bg-stone-900/95 hover:bg-stone-800 border-stone-600 text-stone-200 shadow-inner'
+            }`}
+          >
+            <span className="flex items-center gap-1.5 min-w-0 truncate">
+              <span className="shrink-0 text-[10px]">{isBloodyMemo ? '🩸' : '📄'}</span>
+              <span className="truncate">{activeScrapMemo.buttonLabel}</span>
+            </span>
+            {isMemoUnread && (
+              <span
+                className={`shrink-0 text-white text-[9px] font-black px-1.5 py-0.2 tracking-widest animate-pulse ${
+                  isBloodyMemo ? 'bg-red-600' : 'bg-amber-700'
+                }`}
+              >
+                未読
+              </span>
+            )}
+          </button>
+        </div>
 
         <button
           id="open-manual-btn"
@@ -138,22 +138,22 @@ export const NoticeBoard: React.FC<NoticeBoardProps> = React.memo(({
 
 interface MobileDocButtonsProps {
   rules: NoticeRule[];
-  scrapMemos: ScrapMemo[];
+  activeScrapMemo: ScrapMemo;
   currentFloor: number;
   readRuleIds: string[];
   onOpenRuleList: () => void;
   onOpenManual: () => void;
-  onOpenMemoList: () => void;
+  onOpenMemo: (memo: ScrapMemo) => void;
 }
 
 export const MobileDocButtons: React.FC<MobileDocButtonsProps> = React.memo(({
   rules,
-  scrapMemos,
+  activeScrapMemo,
   currentFloor,
   readRuleIds,
   onOpenRuleList,
   onOpenManual,
-  onOpenMemoList,
+  onOpenMemo,
 }) => {
   const unlockedRules = useMemo(
     () => rules.filter((r) => currentFloor <= r.unlockedAtFloor),
@@ -164,14 +164,8 @@ export const MobileDocButtons: React.FC<MobileDocButtonsProps> = React.memo(({
     [unlockedRules, readRuleIds]
   );
 
-  const unlockedMemos = useMemo(
-    () => scrapMemos.filter((m) => currentFloor <= m.unlockedAtFloor),
-    [scrapMemos, currentFloor]
-  );
-  const unreadMemoCount = useMemo(
-    () => unlockedMemos.filter((m) => !readRuleIds.includes(m.id)).length,
-    [unlockedMemos, readRuleIds]
-  );
+  const isMemoUnread = !readRuleIds.includes(activeScrapMemo.id);
+  const isBloodyMemo = activeScrapMemo.variant === 'BLOODY';
 
   return (
     <div className="flex flex-col justify-between gap-1 h-full min-w-0">
@@ -209,28 +203,35 @@ export const MobileDocButtons: React.FC<MobileDocButtonsProps> = React.memo(({
         <span>📖 運行手引書</span>
       </button>
 
-      {/* 🩸 隙間の紙片（15F / 10F / 5F で段階的に追加） */}
-      {unlockedMemos.length > 0 && (
-        <button
-          id="mobile-btn-memo"
-          type="button"
-          onClick={() => {
-            soundManager.playButtonClick('PAPER');
-            onOpenMemoList();
-          }}
-          className="relative flex-1 min-h-[32px] px-1.5 py-0.5 rounded border border-red-700 bg-red-950/95 text-red-100 font-mincho font-extrabold text-[11px] flex flex-col items-center justify-center gap-0 cursor-pointer active:scale-95 transition-transform shadow-[0_0_12px_rgba(185,28,28,0.55)]"
-        >
-          {unreadMemoCount > 0 && (
-            <span className="absolute -top-1.5 -right-1 bg-red-600 border border-red-200 text-white text-[9px] font-black px-1.5 py-0.2 rounded-full animate-pulse">
-              未読{unreadMemoCount}
-            </span>
-          )}
-          <span className="truncate leading-tight">🩸 隙間の紙片</span>
-          <span className="text-[9px] text-red-300/90 font-bold leading-none">
-            全{unlockedMemos.length}枚
+      {/* 15F待機所の紙片（1枚のみ・タップで直接表示） */}
+      <button
+        id="mobile-btn-memo"
+        type="button"
+        onClick={() => {
+          soundManager.playButtonClick('PAPER');
+          onOpenMemo(activeScrapMemo);
+        }}
+        className={`relative flex-1 min-h-[32px] px-1.5 py-0.5 rounded border font-mincho font-extrabold text-[11px] flex flex-col items-center justify-center gap-0 cursor-pointer active:scale-95 transition-transform ${
+          isBloodyMemo
+            ? 'border-red-700 bg-red-950/95 text-red-100 shadow-[0_0_12px_rgba(185,28,28,0.55)]'
+            : 'border-stone-600 bg-stone-900/95 text-stone-200 shadow-inner'
+        }`}
+      >
+        {isMemoUnread && (
+          <span
+            className={`absolute -top-1.5 -right-1 border text-white text-[9px] font-black px-1.5 py-0.2 rounded-full animate-pulse ${
+              isBloodyMemo
+                ? 'bg-red-600 border-red-200'
+                : 'bg-amber-700 border-amber-300'
+            }`}
+          >
+            未読
           </span>
-        </button>
-      )}
+        )}
+        <span className="truncate leading-tight">
+          {isBloodyMemo ? '🩸 走り書き' : '📄 日誌の切れ端'}
+        </span>
+      </button>
     </div>
   );
 });

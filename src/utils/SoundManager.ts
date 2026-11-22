@@ -1542,65 +1542,9 @@ class SoundManager {
   }
 
   /**
-   * 6. 扉を65%以上開けた瞬間、怪異が本性を現すグリッチ音・不協和音・関節の折れる音
-   * ※従来の約40%ゲイン（0.32 -> 0.128, 0.085 -> 0.034）に低減
+   * 6. 2F→1Fの非常ベル誘導トラップを耐え抜いた際の静かな解除チャイム（約40%ゲイン: 0.11 -> 0.044）
    */
-  public playPeekRevealGlitch(): void {
-    const ctx = this.ensureContext();
-    if (!ctx) return;
-    const now = ctx.currentTime;
-
-    // 1) 首がガクッと折れる乾いた破砕ノイズバースト
-    const snapLen = Math.floor(ctx.sampleRate * 0.22);
-    const snapBuf = ctx.createBuffer(1, snapLen, ctx.sampleRate);
-    const snapData = snapBuf.getChannelData(0);
-    for (let i = 0; i < snapLen; i++) {
-      const gate = (i % 1800) < 950 ? 1.0 : 0.15;
-      snapData[i] = (Math.random() * 2 - 1) * gate;
-    }
-
-    const snapSource = ctx.createBufferSource();
-    snapSource.buffer = snapBuf;
-
-    const snapFilter = ctx.createBiquadFilter();
-    snapFilter.type = 'bandpass';
-    snapFilter.frequency.setValueAtTime(1650, now);
-    snapFilter.frequency.exponentialRampToValueAtTime(320, now + 0.22);
-    snapFilter.Q.setValueAtTime(3.5, now);
-
-    const snapGain = ctx.createGain();
-    snapGain.gain.setValueAtTime(0.128, now);
-    snapGain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
-
-    snapSource.connect(snapFilter);
-    snapFilter.connect(snapGain);
-    snapGain.connect(ctx.destination);
-    snapSource.start(now);
-    snapSource.stop(now + 0.23);
-
-    // 2) 背筋が凍る不協和音スティンガー（0.085 -> 0.034）
-    [110.0, 116.54, 155.56, 311.13, 659.25].forEach((freq, idx) => {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = idx % 2 === 0 ? 'sawtooth' : 'square';
-      osc.frequency.setValueAtTime(freq, now);
-      osc.frequency.linearRampToValueAtTime(freq * 0.94, now + 0.65);
-
-      gain.gain.setValueAtTime(0.001, now);
-      gain.gain.linearRampToValueAtTime(0.034, now + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.68);
-
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(now);
-      osc.stop(now + 0.7);
-    });
-  }
-
-  /**
-   * 7. 2F→1Fの非常ベル誘導トラップを耐え抜いた際の静かな解除チャイム（約40%ゲイン: 0.11 -> 0.044）
-   */
-  public playPeekInnocentReveal(): void {
+  public playTrialSurvivedChime(): void {
     const ctx = this.ensureContext();
     if (!ctx) return;
     const now = ctx.currentTime;

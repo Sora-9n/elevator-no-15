@@ -18,10 +18,10 @@ import {
   selectVisitorForFloor,
 } from './data/initialData';
 import {
-  SCRAP_MEMOS,
   STORY_TEXTS,
   evaluateShiftPerformance,
   formatShiftCode,
+  getScrapMemoForShift,
 } from './data/storyTexts';
 import { soundManager } from './utils/SoundManager';
 import { FloorIndicator } from './components/FloorIndicator';
@@ -110,7 +110,6 @@ export function App() {
   const [currentVisitor, setCurrentVisitor] = useState<VisitorData | null>(null);
   const [closeClicksRemaining, setCloseClicksRemaining] = useState<number>(1);
   const [judgingTimeLeftMs, setJudgingTimeLeftMs] = useState<number>(JUDGING_DURATION_MS);
-  const [isPeekTransformed, setIsPeekTransformed] = useState<boolean>(false);
   const [isArrivingFlash, setIsArrivingFlash] = useState<boolean>(false);
   const [isKeyWomanAlertActive, setIsKeyWomanAlertActive] = useState<boolean>(false);
 
@@ -142,8 +141,6 @@ export function App() {
   const isHoldingOpenRef = useRef<boolean>(false);
   const doorPercentRef = useRef<number>(0);
   const decisionLockedRef = useRef<boolean>(false);
-  const isPeekTransformedRef = useRef<boolean>(false);
-  const peekFreezeTicksRef = useRef<number>(0);
   const isPausedRef = useRef<boolean>(false);
   const activePassengersRef = useRef<ActivePassenger[]>([]);
   const movingEventRef = useRef<MovingCabinEvent | null>(null);
@@ -156,7 +153,6 @@ export function App() {
   const complaintsRef = useRef<number>(0);
   const isModalOpenRef = useRef<boolean>(false);
   const toastTimeoutRef = useRef<number | null>(null);
-  const scrapToastTimerRef = useRef<number | null>(null);
   const b1fTransitionTimerRef = useRef<number | null>(null);
   const arrivingFlashTimeoutRef = useRef<number | null>(null);
   const endingRewindTimerRef = useRef<number | null>(null);
@@ -285,7 +281,6 @@ export function App() {
     return () => {
       if (fanTimerRef.current) window.clearInterval(fanTimerRef.current);
       if (toastTimeoutRef.current) window.clearTimeout(toastTimeoutRef.current);
-      if (scrapToastTimerRef.current) window.clearTimeout(scrapToastTimerRef.current);
       if (b1fTransitionTimerRef.current) window.clearTimeout(b1fTransitionTimerRef.current);
       if (arrivingFlashTimeoutRef.current) window.clearTimeout(arrivingFlashTimeoutRef.current);
       if (endingRewindTimerRef.current) window.clearInterval(endingRewindTimerRef.current);
@@ -389,10 +384,6 @@ export function App() {
     [handleMarkRuleRead]
   );
 
-  const handleOpenMemoList = useCallback(() => {
-    setInspectModalState({ type: 'MEMO_LIST' });
-  }, []);
-
   const handleCloseModal = useCallback(() => {
     setInspectModalState(null);
   }, []);
@@ -406,10 +397,6 @@ export function App() {
     if (toastTimeoutRef.current) {
       window.clearTimeout(toastTimeoutRef.current);
       toastTimeoutRef.current = null;
-    }
-    if (scrapToastTimerRef.current) {
-      window.clearTimeout(scrapToastTimerRef.current);
-      scrapToastTimerRef.current = null;
     }
     if (b1fTransitionTimerRef.current) {
       window.clearTimeout(b1fTransitionTimerRef.current);
@@ -452,8 +439,6 @@ export function App() {
     decisionLockedRef.current = false;
     isHoldingOpenRef.current = false;
     doorPercentRef.current = 0;
-    isPeekTransformedRef.current = false;
-    peekFreezeTicksRef.current = 0;
     movingEventRef.current = null;
     floorsSinceLastMovingEventRef.current = 1;
     mirrorGhostMidZoneTriggeredRef.current = false;
@@ -483,7 +468,6 @@ export function App() {
     setDoorOpenPercent(0);
     setIsHoldingOpen(false);
     setCurrentVisitor(null);
-    setIsPeekTransformed(false);
     setIsArrivingFlash(false);
     setIsKeyWomanAlertActive(false);
     setActivePassengers([]);
@@ -656,10 +640,6 @@ export function App() {
     );
     if (hasUnread) return;
 
-    if (scrapToastTimerRef.current) {
-      window.clearTimeout(scrapToastTimerRef.current);
-      scrapToastTimerRef.current = null;
-    }
     soundManager.playButtonClick('SWITCH');
 
     const nextVisitor = selectVisitorForFloor(
@@ -671,9 +651,6 @@ export function App() {
     setCurrentVisitor(nextVisitor);
     closeClicksRemainingRef.current = nextVisitor.requiredCloseClicks;
     setCloseClicksRemaining(nextVisitor.requiredCloseClicks);
-    setIsPeekTransformed(false);
-    isPeekTransformedRef.current = false;
-    peekFreezeTicksRef.current = 0;
     setEventOutcome(null);
     gameStateRef.current = 'ARRIVING';
     setGameState('ARRIVING');
@@ -1008,17 +985,6 @@ export function App() {
           setActiveSubtitle(
             '『【10F 待機所】追加通達（2通）を下達した。確認完了後、「▼ 検問開始（応答）」を押して10階の検問を開始しろ。』'
           );
-          if (scrapToastTimerRef.current) {
-            window.clearTimeout(scrapToastTimerRef.current);
-          }
-          scrapToastTimerRef.current = window.setTimeout(() => {
-            showToast(
-              'DANGER',
-              STORY_TEXTS.notices.prepareDoorScrapToast.floor10Title,
-              STORY_TEXTS.notices.prepareDoorScrapToast.floor10Message,
-              4000
-            );
-          }, 2700);
         } else {
           showToast(
             'INFO',
@@ -1029,18 +995,6 @@ export function App() {
           setActiveSubtitle(
             '『【5F 待機所】低層階の追加通達（1通）を確認しろ。確認後、「▼ 検問開始（応答）」を押して5階の検問を開始しろ。』'
           );
-          // 管理室アナウンスとは独立して、扉の隙間から油汚れの配電図裏書が滑り込んでくる通知を出す
-          if (scrapToastTimerRef.current) {
-            window.clearTimeout(scrapToastTimerRef.current);
-          }
-          scrapToastTimerRef.current = window.setTimeout(() => {
-            showToast(
-              'DANGER',
-              STORY_TEXTS.notices.prepareDoorScrapToast.floor5Title,
-              STORY_TEXTS.notices.prepareDoorScrapToast.floor5Message,
-              4200
-            );
-          }, 2700);
         }
 
         setGameState('PREPARE');
@@ -1057,9 +1011,6 @@ export function App() {
       setCurrentVisitor(nextVisitor);
       closeClicksRemainingRef.current = nextVisitor.requiredCloseClicks;
       setCloseClicksRemaining(nextVisitor.requiredCloseClicks);
-      setIsPeekTransformed(false);
-      isPeekTransformedRef.current = false;
-      peekFreezeTicksRef.current = 0;
       setEventOutcome(null);
       setGameState('ARRIVING');
     },
@@ -1307,7 +1258,7 @@ export function App() {
             // ★ 2F→1F「鍵となる彼女」第2の試練：3.5秒間、非常ベルを押さずに最後まで耐え抜いた場合（01F一時停止イベントへ到達！）
             if (currentEv.isKeyWomanTrial) {
               soundManager.stopAnomalyPresence();
-              soundManager.playPeekInnocentReveal();
+              soundManager.playTrialSurvivedChime();
               setScreenShake('NONE');
               setJumpscareFlash(false);
               trueEndUnlockedRef.current = true;
@@ -1449,9 +1400,6 @@ export function App() {
     if (gameState !== 'ARRIVING') return;
 
     setScreenShake('NONE');
-    setIsPeekTransformed(false);
-    isPeekTransformedRef.current = false;
-    peekFreezeTicksRef.current = 0;
     setIsKeyWomanAlertActive(false);
 
     const isAnomaly =
@@ -1534,7 +1482,7 @@ export function App() {
     };
   }, [gameState, floor, currentVisitor, showToast]);
 
-  // 3. JUDGING フェーズ（8.0秒ベース ＋ 張り紙拡大中は0.25倍速 ＋ 65%覗き込み段階変化 ＋ こじ開け怪異の6秒強制開扉）
+  // 3. JUDGING フェーズ（8.0秒ベース ＋ 張り紙拡大中は0.25倍速 ＋ こじ開け怪異の6秒強制開扉）
   useEffect(() => {
     if (gameState !== 'JUDGING') return;
 
@@ -1561,43 +1509,9 @@ export function App() {
 
       // OPENボタン長押し中（約1.8秒で12%→100%へ到達）、離すと12%へ戻る
       if (isHoldingOpenRef.current) {
-        // 65%本性露呈直後の硬直ティック（プレイヤーが指を離す猶予を確保）
-        if (peekFreezeTicksRef.current > 0) {
-          peekFreezeTicksRef.current -= 1;
-          return;
-        }
-
-        const isThreatRevealed =
-          isPeekTransformedRef.current &&
-          currentVisitor?.peekTransformation?.type === 'REVEAL_THREAT';
-        const step = isThreatRevealed
-          ? OPEN_HOLD_STEP_PER_50MS * 0.65
-          : OPEN_HOLD_STEP_PER_50MS;
-
-        const nextDoor = Math.min(100, doorPercentRef.current + step);
+        const nextDoor = Math.min(100, doorPercentRef.current + OPEN_HOLD_STEP_PER_50MS);
         doorPercentRef.current = nextDoor;
         setDoorOpenPercent(nextDoor);
-
-        // ★ 扉が閾値（65%）を超えた瞬間の段階的変化（覗き込みの本性露呈）
-        const peekConfig = currentVisitor?.peekTransformation;
-        if (
-          peekConfig &&
-          !isPeekTransformedRef.current &&
-          nextDoor >= peekConfig.thresholdPercent
-        ) {
-          isPeekTransformedRef.current = true;
-          setIsPeekTransformed(true);
-          setActiveSubtitle(peekConfig.revealedDialogue);
-
-          soundManager.stopDoorMotor();
-          soundManager.playPeekRevealGlitch();
-          setScreenShake('VIOLENT');
-          setJumpscareFlash(true);
-          setTimeout(() => setJumpscareFlash(false), 120);
-          setTimeout(() => setScreenShake('NONE'), 280);
-          // 100%に達する前にプレイヤーが指を離して閉め出せるよう約350ms開扉を一時停止
-          peekFreezeTicksRef.current = 7;
-        }
 
         if (nextDoor >= 100) {
           soundManager.stopDoorMotor();
@@ -2106,14 +2020,11 @@ export function App() {
     () => unlockedRules.filter((r) => !readRuleIds.includes(r.id)).length,
     [unlockedRules, readRuleIds]
   );
-  const unlockedMemos = useMemo(
-    () => SCRAP_MEMOS.filter((m) => floor <= m.unlockedAtFloor),
-    [floor]
+  const activeScrapMemo = useMemo(
+    () => getScrapMemoForShift(shiftCount),
+    [shiftCount]
   );
-  const currentFloorMemo = useMemo(
-    () => SCRAP_MEMOS.find((m) => m.unlockedAtFloor === floor),
-    [floor]
-  );
+  const currentFloorMemo = floor === 15 ? activeScrapMemo : undefined;
   const activeTapLine = useMemo(
     () => (tapSequence ? tapSequence.lines[tapSequence.index] ?? null : null),
     [tapSequence]
@@ -2251,11 +2162,11 @@ export function App() {
 
       {/* 2. メインエリア：PCは3カラム（左:通達 中:扉 右:操作盤）、スマホ縦画面は扉が大きく中央に表示 */}
       <main className="relative z-20 flex-1 min-h-0 flex flex-col md:grid md:grid-cols-12 overflow-hidden">
-        {/* デスクトップ左側パネル：張り紙・隙間の紙片一覧 */}
+        {/* デスクトップ左側パネル：張り紙・15F遺留紙片 */}
         <div className="hidden md:block md:col-span-3 h-full overflow-hidden">
           <NoticeBoard
             rules={INITIAL_NOTICE_RULES}
-            scrapMemos={SCRAP_MEMOS}
+            activeScrapMemo={activeScrapMemo}
             currentFloor={floor}
             readRuleIds={readRuleIds}
             onOpenRule={handleOpenRule}
@@ -2273,7 +2184,6 @@ export function App() {
             currentVisitor={currentVisitor}
             closeClicksRemaining={closeClicksRemaining}
             isHoldingOpen={isHoldingOpen}
-            isPeekTransformed={isPeekTransformed}
             movingEvent={movingEvent}
             isFanOn={isFanOn}
             isArrivingFlash={isArrivingFlash}
@@ -2328,12 +2238,12 @@ export function App() {
         <div className="col-span-4 min-w-0">
           <MobileDocButtons
             rules={INITIAL_NOTICE_RULES}
-            scrapMemos={SCRAP_MEMOS}
+            activeScrapMemo={activeScrapMemo}
             currentFloor={floor}
             readRuleIds={readRuleIds}
             onOpenRuleList={handleOpenRuleList}
             onOpenManual={handleOpenManual}
-            onOpenMemoList={handleOpenMemoList}
+            onOpenMemo={handleOpenMemo}
           />
         </div>
         <div className="col-span-8 min-w-0">
@@ -2361,16 +2271,14 @@ export function App() {
         </div>
       </section>
 
-      {/* 共通モーダル：保安通達一覧・詳細 ／ 運行手引書 ／ 隙間の紙片 */}
+      {/* 共通モーダル：保安通達一覧・詳細 ／ 運行手引書 ／ 15F遺留紙片 */}
       <NoticeModals
         modalState={inspectModalState}
         unlockedRules={unlockedRules}
-        unlockedMemos={unlockedMemos}
         readRuleIds={readRuleIds}
         gameState={gameState}
         judgingTimeLeftMs={judgingTimeLeftMs}
         onSelectRule={handleOpenRule}
-        onSelectMemo={handleOpenMemo}
         onClose={handleCloseModal}
       />
 
@@ -2507,37 +2415,38 @@ export function App() {
                   </div>
                 </div>
 
-                {/* リード文 */}
-                <p className="text-xs sm:text-sm text-stone-900 font-bold mb-3 sm:mb-4 leading-relaxed">
-                  作業員に当ビル「第十五號昇降機」の夜間検問業務を命じる。15階から1階へ降下しながら、各階で乗車を求める者の身元を通達に基づき照合・選別しろ。判断の誤りは許されない。
-                </p>
-
-                {/* 罫線枠の業務要綱（3箇条） */}
-                <div className="border-2 border-stone-800 divide-y divide-stone-700/80 bg-stone-900/5 text-xs leading-relaxed mb-4">
-                  <div className="p-2 sm:p-2.5">
-                    <strong className="text-stone-950 block mb-0.5 font-bold">
-                      【第一条：扉操作と身元照合】
-                    </strong>
-                    <span className="text-stone-800">
-                      「開扉」を長押しして隙間を広げ、名札・服装・眼光を監視しろ。正規住人のみ全開で収容し、規程違反者や怪異は直ちに「閉扉」で遮断・排除しろ。（扉に手をかけてこじ開ける個体には「閉扉」を連打して押し返せ）
-                    </span>
-                  </div>
-                  <div className="p-2 sm:p-2.5">
-                    <strong className="text-stone-950 block mb-0.5 font-bold">
-                      【第二条：管理室通達の遵守】
-                    </strong>
-                    <span className="text-stone-800">
-                      15階・10階・5階の待機所にて、管理室より追加通達を下達する。最新の通達は過去の規程を上書きする。常に最新の通達に従って処理しろ。
-                    </span>
-                  </div>
-                  <div className="p-2 sm:p-2.5">
-                    <strong className="text-red-950 block mb-0.5 font-bold">
-                      【第三条：車内保安と運行停止基準】
-                    </strong>
-                    <span className="text-stone-800">
-                      下降中の有毒瘴気は「急速換気」、背後に映る怪異は「非常ベル（防衛レーザー照射）」で排除しろ。精神安定度が尽きるか、苦情通報が3回累積した時点で運行資格を剥奪し、即刻運行を停止する。
-                    </span>
-                  </div>
+                {/* 簡潔な業務要綱・操作ガイド（スマホでも一目で把握できる箇条書き） */}
+                <div className="border-2 border-stone-800 bg-stone-900/5 px-2.5 py-2 sm:px-3.5 sm:py-3 mb-3.5 sm:mb-4">
+                  <ul className="space-y-1.5 sm:space-y-2 text-[11px] sm:text-xs leading-snug">
+                    {STORY_TEXTS.title.briefingItems.map((item) => (
+                      <li
+                        key={item.label}
+                        className="flex items-start gap-1.5"
+                      >
+                        <span
+                          className={`shrink-0 font-black ${
+                            'isDanger' in item && item.isDanger
+                              ? 'text-red-900'
+                              : 'text-stone-900'
+                          }`}
+                        >
+                          ・
+                        </span>
+                        <p className="text-stone-900">
+                          <strong
+                            className={`font-extrabold ${
+                              'isDanger' in item && item.isDanger
+                                ? 'text-red-950'
+                                : 'text-stone-950'
+                            }`}
+                          >
+                            {item.label}：
+                          </strong>
+                          <span>{item.text}</span>
+                        </p>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
 
                 <button

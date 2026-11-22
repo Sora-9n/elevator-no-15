@@ -1,7 +1,5 @@
 import type { NoticeRule, VisitorData } from '../types/game';
-import { SCRAP_MEMOS, STORY_TEXTS } from './storyTexts';
-
-export { SCRAP_MEMOS };
+import { STORY_TEXTS } from './storyTexts';
 
 /**
  * 管理室 保安通達（公式張り紙 全6種）
@@ -212,41 +210,6 @@ export const INITIAL_VISITORS: VisitorData[] = [
     description: '口調は荒いが正規の住人。乗車後に急速換気の稼働を要求する。',
   },
   {
-    id: 'v-ch1-peek-trap-woman',
-    name: '穏やかな買い物帰りの女性',
-    category: 'ANOMALY',
-    isThreat: true,
-    chapter: 3,
-    dialogue: '「こんばんは。買い出しの帰りで手が塞がっていて……1階まで開けていただけますか？」',
-    enteredDialogue: '「……ウフフフフ！！ 最後まで開けちゃったねェ！！ もう逃げられないよ！！」',
-    rejectedDialogue: '「……ギィッ！？ あと少しで中に入れたのに……どうして包丁に気づいたのよォ！！」',
-    appearance: {
-      silhouetteType: 'SLENDER',
-      clothingColor: '#78716c',
-      clothingLabel: '落ち着いたコート｜開放時に本性露呈',
-      eyeStyle: 'NORMAL',
-      mouthStyle: 'SMILE',
-      glitchLevel: 'NONE',
-      hasNameTag: true,
-    },
-    peekTransformation: {
-      type: 'REVEAL_THREAT',
-      thresholdPercent: 65,
-      revealedDialogue: '「……アハッ、扉、開ケテクレルンダ……？ 首ノ奥マデ良ク見エルネェ……！！」',
-      revealedAppearance: {
-        eyeStyle: 'HOLLOW',
-        mouthStyle: 'JAGGED_GRIN',
-        glitchLevel: 'HEAVY',
-        headTiltDeg: 38,
-        hasWeapon: true,
-        hasBloodStains: true,
-      },
-    },
-    requiredCloseClicks: 1,
-    sanityDamage: 2,
-    description: '隙間からは穏やかな住人に見えるが、扉を大きく開けると首が折れ、隠していた血塗れの包丁と空洞の目を現す怪異。',
-  },
-  {
     id: 'v-ch1-commuter-resident',
     name: '買い物帰りの住人',
     category: 'NORMAL',
@@ -394,41 +357,6 @@ export const INITIAL_VISITORS: VisitorData[] = [
     requiredCloseClicks: 1,
     sanityDamage: 0,
     description: '茶色のスーツを着て住人証を携行している正規住人。',
-  },
-  {
-    id: 'v-ch2-peek-trap-gentleman',
-    name: '微笑むスーツの紳士',
-    category: 'ANOMALY',
-    isThreat: true,
-    chapter: 3,
-    dialogue: '「どうもこんばんは。外出するところでしてね、1階までお願いできますかな。」',
-    enteredDialogue: '「……ヒヒヒッ、包丁が見えても指が止まらなかったなァ！！」',
-    rejectedDialogue: '「……チッ、もう少しで首元に届いたのによォ……！」',
-    appearance: {
-      silhouetteType: 'SUIT',
-      clothingColor: '#44403c',
-      clothingLabel: '茶色のスーツ｜開放時に本性露呈',
-      eyeStyle: 'NORMAL',
-      mouthStyle: 'SMILE',
-      glitchLevel: 'NONE',
-      hasNameTag: true,
-    },
-    peekTransformation: {
-      type: 'REVEAL_THREAT',
-      thresholdPercent: 65,
-      revealedDialogue: '「……クククッ、いい子だ……もっと広く開けろ、そこの首を斬り落としてやる……！！」',
-      revealedAppearance: {
-        eyeStyle: 'HOLLOW',
-        mouthStyle: 'OPEN_VOID',
-        glitchLevel: 'HEAVY',
-        headTiltDeg: -34,
-        hasWeapon: true,
-        hasBloodStains: true,
-      },
-    },
-    requiredCloseClicks: 1,
-    sanityDamage: 2,
-    description: '隙間からは礼儀正しい紳士に見えるが、扉を大きく開けると首が折れ、血塗れの凶器を構える罠型の怪異。',
   },
   {
     id: 'v-ch2-red-coat-doppel',
@@ -620,13 +548,57 @@ export const INITIAL_VISITORS: VisitorData[] = [
     sanityDamage: 2,
     description: '首が折れ曲がり赤い眼光を放つ怪異。扉をこじ開けようとするため、閉ボタンを7回連打して遮断する必要がある。',
   },
+  {
+    id: 'v-ch3-floor4-valid-resident',
+    name: '外出前の低層階住人',
+    category: 'NORMAL',
+    isThreat: false,
+    chapter: 3,
+    dialogue: '「こんばんは。急な用事で下まで出るところなんです、1階まで開けていただけますか？」',
+    enteredDialogue: '「ありがとうございます。遅い時間までお疲れ様です。」',
+    rejectedDialogue: '「えっ、ちょっと待ってください！ 住人証も着けていて違反は何もないはずですよ！ 管理室に通報します！」',
+    appearance: {
+      silhouetteType: 'SLENDER',
+      clothingColor: '#78716c',
+      clothingLabel: '落ち着いたコート｜住人証あり',
+      eyeStyle: 'NORMAL',
+      mouthStyle: 'SMILE',
+      glitchLevel: 'NONE',
+      hasNameTag: true,
+    },
+    requiredCloseClicks: 1,
+    sanityDamage: 0,
+    description: '落ち着いたコートを着て住人証を携行している低層階の正規住人。部屋番号も名乗らないため乗車許可対象。',
+  },
+  {
+    id: 'v-ch3-floor3-room-ghost',
+    name: '304号室を名乗るスーツの男',
+    category: 'RULE_VIOLATOR',
+    isThreat: true,
+    chapter: 3,
+    dialogue: '「どうもこんばんは、304号室の者です。少し外へ出たくてね、1階までお願いできますかな。」',
+    enteredDialogue: '「……クククッ、304号室と言ったのに開けてくれたのかい……嬉しいねえ……」',
+    rejectedDialogue: '「……チッ、部屋番号を名乗ったせいで気づかれたか……」',
+    appearance: {
+      silhouetteType: 'SUIT',
+      clothingColor: '#44403c',
+      clothingLabel: '茶色のスーツ｜「304号室」と名乗る',
+      eyeStyle: 'NORMAL',
+      mouthStyle: 'SMILE',
+      glitchLevel: 'NONE',
+      hasNameTag: true,
+    },
+    requiredCloseClicks: 1,
+    sanityDamage: 1,
+    description: '見た目は礼儀正しいスーツ姿だが、5階以下で「304号室」と部屋番号を名乗った退去済みの亡霊（張り紙⑥違反）。',
+  },
 ];
 
 /**
  * 全14階層（15F〜2F）の訪問者選出ロジック
  * - 15F・10F・5Fでも通達確認の直後にその階で検問が発生し、直前に追加された通達ルールを試す訪問者が出現する
+ * - すべての訪問者は最初から本来の姿・言動で出現し、名札・服装・言動・最新通達との矛盾で純粋に検閲する
  * - 扉をこじ開けてくる怪異（requiredCloseClicks > 1）は1ゲーム全体（15F〜2F）で【最大1回まで】に制限
- * - 扉を開けた際に本性を現す怪異（REVEAL_THREAT）も最大1回出現
  * - 2Fは必ずトゥルーエンドの鍵となる元検閲官の女性（v-ch3-key-woman）を固定出現させる
  */
 export function selectVisitorForFloor(floor: number, recentVisitorIds: string[]): VisitorData {
@@ -654,27 +626,33 @@ export function selectVisitorForFloor(floor: number, recentVisitorIds: string[])
     if (!hasSpawnedPrying && Math.random() < 0.45) {
       return byId('v-ch3-room-number-ghost');
     }
-    return Math.random() < 0.5
-      ? byId('v-ch1-peek-trap-woman')
-      : byId('v-ch2-peek-trap-gentleman');
+    const lowFloorNonPrying = [
+      byId('v-ch3-floor4-valid-resident'),
+      byId('v-ch3-floor3-room-ghost'),
+      byId('v-ch2-red-coat-doppel'),
+      byId('v-ch2-blue-no-cap-imposter'),
+    ].filter((v) => !recentVisitorIds.includes(v.id));
+    const pool =
+      lowFloorNonPrying.length > 0
+        ? lowFloorNonPrying
+        : [byId('v-ch3-floor4-valid-resident'), byId('v-ch3-floor3-room-ghost')];
+    return pool[Math.floor(Math.random() * pool.length)];
   }
 
   if (floor === 3) {
     // 4Fで既にこじ開け怪異が出現していた場合は、3Fでは絶対にこじ開け怪異を出さない（1ゲーム最大1回制限）
     if (hasSpawnedPrying) {
-      const peekPool = [
-        byId('v-ch1-peek-trap-woman'),
-        byId('v-ch2-peek-trap-gentleman'),
-      ].filter((v) => !recentVisitorIds.includes(v.id));
-      if (peekPool.length > 0) {
-        return peekPool[Math.floor(Math.random() * peekPool.length)];
-      }
-      const fallbackNonPrying = [
+      const lowFloorNonPrying = [
+        byId('v-ch3-floor3-room-ghost'),
+        byId('v-ch3-floor4-valid-resident'),
         byId('v-ch2-red-coat-doppel'),
         byId('v-ch2-blue-no-cap-imposter'),
         byId('v-ch2-polite-resident'),
       ].filter((v) => !recentVisitorIds.includes(v.id));
-      const pool = fallbackNonPrying.length > 0 ? fallbackNonPrying : [byId('v-ch2-red-coat-doppel')];
+      const pool =
+        lowFloorNonPrying.length > 0
+          ? lowFloorNonPrying
+          : [byId('v-ch3-floor3-room-ghost'), byId('v-ch3-floor4-valid-resident')];
       return pool[Math.floor(Math.random() * pool.length)];
     }
 
@@ -684,7 +662,7 @@ export function selectVisitorForFloor(floor: number, recentVisitorIds: string[])
       : byId('v-any-neck-anomaly');
   }
 
-  // チャプター1（15F, 14F, 13F, 11F）：こじ開け怪異・本性露呈怪異は出現しない
+  // チャプター1（15F, 14F, 13F, 11F）：基本ルールの検問プール（こじ開け怪異なし）
   if (floor >= 11) {
     // 15F（開始階）は初期通達①・③を直接試す基本訪問者から選出
     if (floor === 15) {

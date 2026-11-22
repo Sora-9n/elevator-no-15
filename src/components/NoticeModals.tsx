@@ -9,34 +9,30 @@ export type InspectModalState =
   | { type: 'RULE_LIST' }
   | { type: 'RULE'; rule: NoticeRule }
   | { type: 'MANUAL' }
-  | { type: 'MEMO_LIST' }
   | { type: 'MEMO'; memo: ScrapMemo };
 
 interface NoticeModalsProps {
   modalState: InspectModalState;
   unlockedRules: NoticeRule[];
-  unlockedMemos: ScrapMemo[];
   readRuleIds: string[];
   gameState: GameState;
   judgingTimeLeftMs: number;
   onSelectRule: (rule: NoticeRule) => void;
-  onSelectMemo: (memo: ScrapMemo) => void;
   onClose: () => void;
 }
 
 export const NoticeModals: React.FC<NoticeModalsProps> = React.memo(({
   modalState,
   unlockedRules,
-  unlockedMemos,
   readRuleIds,
   gameState,
   judgingTimeLeftMs,
   onSelectRule,
-  onSelectMemo,
   onClose,
 }) => {
-  const isMemoSection =
-    modalState?.type === 'MEMO' || modalState?.type === 'MEMO_LIST';
+  const isMemoSection = modalState?.type === 'MEMO';
+  const isBloodyMemo =
+    modalState?.type === 'MEMO' && modalState.memo.variant === 'BLOODY';
 
   return (
     <AnimatePresence>
@@ -63,135 +59,84 @@ export const NoticeModals: React.FC<NoticeModalsProps> = React.memo(({
 
           {isMemoSection ? (
             /* ============================================================
-               ★ 15F / 10F / 5F「前任者の断片メモ」専用メモデザイン（管理室フォーマット完全分離・赤文字要約ボックス撤廃）
+               ★ 15F待機所の遺留紙片（1周目：業務日誌の切れ端 ／ 2周目以降：血塗られた走り書き）
                ============================================================ */
             <motion.div
               initial={{ scale: 0.9, rotate: -1.2, y: 14 }}
               animate={{ scale: 1, rotate: -0.4, y: 0 }}
               exit={{ scale: 0.9, y: 14 }}
               onClick={(e) => e.stopPropagation()}
-              className="max-w-md w-full max-h-[86dvh] overflow-y-auto overscroll-contain touch-pan-y bloody-scrap-paper p-5 sm:p-7 shadow-[0_24px_70px_rgba(0,0,0,0.98)] border-2 border-red-950/80 relative my-auto shrink-0"
+              className={`max-w-md w-full max-h-[86dvh] overflow-y-auto overscroll-contain touch-pan-y p-5 sm:p-7 shadow-[0_24px_70px_rgba(0,0,0,0.98)] border-2 relative my-auto shrink-0 ${
+                isBloodyMemo
+                  ? 'bloody-scrap-paper border-red-950/80'
+                  : 'aged-paper border-stone-800'
+              }`}
             >
               <button
                 id="close-notice-modal-btn"
                 type="button"
                 onClick={onClose}
-                className="absolute top-3 right-3 p-1.5 rounded-xs bg-red-950/20 hover:bg-red-950/40 text-red-950 transition-colors cursor-pointer z-10"
+                className={`absolute top-3 right-3 p-1.5 rounded-xs transition-colors cursor-pointer z-10 ${
+                  isBloodyMemo
+                    ? 'bg-red-950/20 hover:bg-red-950/40 text-red-950'
+                    : 'bg-stone-900/15 hover:bg-stone-900/30 text-stone-900'
+                }`}
               >
                 <X className="w-5 h-5" />
               </button>
 
-              {modalState.type === 'MEMO_LIST' ? (
-                <div className="font-mincho">
-                  <div className="border-b-2 border-red-900/60 pb-2.5 mb-3 pr-8">
-                    <span className="text-[11px] font-bold text-red-900/80 tracking-widest block">
-                      ※監視カメラの死角・扉の隙間から見つかった断片
-                    </span>
-                    <h3 className="text-lg sm:text-xl font-black text-red-950 tracking-wider mt-1">
-                      隙間の紙片一覧（計{unlockedMemos.length}枚）
-                    </h3>
-                  </div>
-
-                  <div className="flex flex-col gap-2 mb-4">
-                    {unlockedMemos.map((memo) => {
-                      const isNew = !readRuleIds.includes(memo.id);
-                      return (
-                        <button
-                          key={memo.id}
-                          type="button"
-                          onClick={() => {
-                            soundManager.playButtonClick('PAPER');
-                            onSelectMemo(memo);
-                          }}
-                          className="w-full text-left px-3 py-2.5 rounded-xs border border-red-900/70 bg-red-950/10 hover:bg-red-950/20 flex items-center justify-between gap-2 cursor-pointer"
-                        >
-                          <div className="flex items-center gap-2 min-w-0 flex-1">
-                            {isNew && (
-                              <span className="shrink-0 bg-red-800 text-stone-100 text-[9px] font-black px-1.5 py-0.5 tracking-widest animate-pulse">
-                                未読
-                              </span>
-                            )}
-                            <span className="text-xs sm:text-sm font-extrabold text-red-950 truncate">
-                              {memo.buttonLabel}
-                            </span>
-                          </div>
-                          <ChevronRight className="w-4 h-4 text-red-900 shrink-0" />
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  <div className="flex items-center justify-between pt-2 border-t border-red-900/40">
-                    <span className="text-[10px] font-bold text-red-900/80">
-                      （管理室通達外・所持記録なし）
-                    </span>
-                    <button
-                      type="button"
-                      onClick={onClose}
-                      className="px-4 py-1.5 rounded-xs bg-red-950 hover:bg-red-900 text-red-100 text-xs font-bold tracking-wider cursor-pointer shadow"
-                    >
-                      紙片を隠す
-                    </button>
-                  </div>
+              <div>
+                <div
+                  className={`border-b-2 pb-2.5 mb-4 pr-8 ${
+                    isBloodyMemo ? 'border-red-900/60' : 'border-stone-800/70'
+                  }`}
+                >
+                  <span
+                    className={`text-[11px] font-mincho font-bold tracking-widest block ${
+                      isBloodyMemo ? 'text-red-900/80' : 'text-stone-700'
+                    }`}
+                  >
+                    {modalState.memo.sourceLabel}
+                  </span>
+                  <h3
+                    className={`font-mincho text-xl sm:text-2xl font-black tracking-wider mt-1 ${
+                      isBloodyMemo ? 'text-red-950' : 'text-stone-950'
+                    }`}
+                  >
+                    {modalState.memo.title}
+                  </h3>
                 </div>
-              ) : (
-                <div>
-                  <div className="border-b-2 border-red-900/60 pb-2.5 mb-4 pr-8">
-                    <span className="text-[11px] font-mincho font-bold text-red-900/80 tracking-widest block">
-                      {modalState.memo.sourceLabel}
-                    </span>
-                    <h3 className="font-mincho text-xl sm:text-2xl font-black text-red-950 tracking-wider mt-1">
-                      {modalState.memo.title}
-                    </h3>
-                  </div>
 
-                  <p className="font-mincho text-sm sm:text-base leading-loose text-stone-950 font-extrabold whitespace-pre-line mb-5 tracking-wide">
-                    {modalState.memo.content}
-                  </p>
+                <p className="font-mincho text-sm sm:text-base leading-loose text-stone-950 font-extrabold whitespace-pre-line mb-5 tracking-wide">
+                  {modalState.memo.content}
+                </p>
 
-                  <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-red-900/40 font-mincho">
-                    {unlockedMemos.length > 1 ? (
-                      <div className="flex flex-wrap gap-1">
-                        {unlockedMemos.map((m) => {
-                          const isUnread = !readRuleIds.includes(m.id);
-                          return (
-                            <button
-                              key={m.id}
-                              type="button"
-                              onClick={() => {
-                                soundManager.playButtonClick('PAPER');
-                                onSelectMemo(m);
-                              }}
-                              className={`px-2 py-1 rounded-xs text-[11px] font-bold cursor-pointer border relative ${
-                                m.id === modalState.memo.id
-                                  ? 'bg-red-950 border-red-950 text-amber-200'
-                                  : 'bg-red-950/15 border-red-900/50 hover:bg-red-950/25 text-red-950'
-                              }`}
-                            >
-                              {m.shortBadgeLabel}
-                              {isUnread && (
-                                <span className="ml-1 inline-block w-1.5 h-1.5 rounded-full bg-red-600 align-middle" />
-                              )}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    ) : (
-                      <span className="text-[10px] font-bold text-red-900/80">
-                        （監視カメラの死角・管理室通達外）
-                      </span>
-                    )}
+                <div
+                  className={`flex flex-wrap items-center justify-between gap-2 pt-2 border-t font-mincho ${
+                    isBloodyMemo ? 'border-red-900/40' : 'border-stone-700/50'
+                  }`}
+                >
+                  <span
+                    className={`text-[10px] font-bold ${
+                      isBloodyMemo ? 'text-red-900/80' : 'text-stone-700'
+                    }`}
+                  >
+                    （監視カメラの死角・管理室通達外）
+                  </span>
 
-                    <button
-                      type="button"
-                      onClick={onClose}
-                      className="px-4 py-1.5 rounded-xs bg-red-950 hover:bg-red-900 text-red-100 text-xs font-bold tracking-wider cursor-pointer shadow"
-                    >
-                      紙片を隠す
-                    </button>
-                  </div>
+                  <button
+                    type="button"
+                    onClick={onClose}
+                    className={`px-4 py-1.5 rounded-xs text-xs font-bold tracking-wider cursor-pointer shadow ${
+                      isBloodyMemo
+                        ? 'bg-red-950 hover:bg-red-900 text-red-100'
+                        : 'bg-stone-900 hover:bg-stone-800 text-stone-100'
+                    }`}
+                  >
+                    紙片を隠す
+                  </button>
                 </div>
-              )}
+              </div>
             </motion.div>
           ) : (
             /* ============================================================
@@ -356,7 +301,7 @@ export const NoticeModals: React.FC<NoticeModalsProps> = React.memo(({
                         </span>
                       </div>
                       <p className="text-stone-800">
-                        到着時、扉は12%まで開く。「開扉」ボタンを長押しして隙間を広げ、胸元の名札・荷物・外見を照合しろ。扉を大きく開けた際に本性を現す個体も存在する。異常を確認した場合は即座に指を離し、「閉扉」で遮断しろ。（扉をこじ開けようとする個体には「閉扉」を連打して押し戻せ）
+                        到着時、扉は12%まで開く。「開扉」ボタンを長押しして隙間を広げ、胸元の名札・荷物・服装・言動を最新通達と照合しろ。異常を確認した場合は即座に指を離し、「閉扉」で遮断しろ。（扉をこじ開けようとする個体には「閉扉」を連打して押し戻せ）
                       </p>
                     </div>
 

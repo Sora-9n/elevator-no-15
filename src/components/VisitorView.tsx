@@ -9,7 +9,6 @@ interface VisitorViewProps {
   doorOpenPercent: number;
   closeClicksRemaining?: number;
   isHoldingOpen?: boolean;
-  isPeekTransformed?: boolean;
 }
 
 interface VisitorIllustrationProps {
@@ -119,13 +118,13 @@ function resolveHairArchetype(
 ): HairArchetype {
   if (isKeyWoman || visitorId === 'v-ch3-key-woman') return 'KEY_WOMAN_LONG';
   if (visitorId === 'v-any-neck-anomaly') return 'ANOMALY_WET_LONG';
-  if (visitorId === 'v-ch1-peek-trap-woman' || visitorId === 'v-ch2-sick-fan-resident') {
+  if (visitorId === 'v-ch3-floor4-valid-resident' || visitorId === 'v-ch2-sick-fan-resident') {
     return 'SHOULDER_LONG';
   }
   if (visitorId.includes('red-coat')) {
     return 'FEMALE_COAT_BOB';
   }
-  if (visitorId === 'v-ch2-peek-trap-gentleman') {
+  if (visitorId === 'v-ch3-floor3-room-ghost') {
     return 'SLICKED_BACK';
   }
   if (
@@ -174,7 +173,7 @@ function resolveGarmentArchetype(
 function resolveHasGlasses(visitorId: string): boolean {
   return (
     visitorId === 'v-ch2-polite-resident' ||
-    visitorId === 'v-ch2-peek-trap-gentleman' ||
+    visitorId === 'v-ch3-floor3-room-ghost' ||
     visitorId === 'v-ch1-sleeper-resident' ||
     visitorId === 'v-ch2-sick-fan-resident'
   );
@@ -628,8 +627,7 @@ const VisitorIllustrationSvg = React.memo<VisitorIllustrationProps>(
           <ellipse cx="140" cy="148" rx="115" ry="145" fill="url(#keyWomanBacklight)" />
         )}
         {(appearance.glitchLevel === 'HEAVY' ||
-          appearance.eyeStyle === 'GLOWING_RED' ||
-          appearance.hasWeapon) && (
+          appearance.eyeStyle === 'GLOWING_RED') && (
           <ellipse cx="140" cy="145" rx="118" ry="150" fill="url(#anomalyBacklight)" />
         )}
 
@@ -1567,26 +1565,6 @@ const VisitorIllustrationSvg = React.memo<VisitorIllustrationProps>(
               opacity="0.36"
             />
 
-            {/* ★ 65%覗き込みで判明する衣服の大量の血痕（シャープな飛沫ベクター） */}
-            {appearance.hasBloodStains && (
-              <g opacity="0.92">
-                <path
-                  d="M 110 176 C 122 172, 148 182, 154 205 C 160 226, 144 252, 134 278 C 126 254, 130 228, 116 212 C 104 198, 102 182, 110 176 Z"
-                  fill="#7f1d1d"
-                />
-                <path
-                  d="M 122 188 C 132 186, 146 196, 144 218 L 138 265 L 132 230 L 122 252 L 120 210 Z"
-                  fill="#dc2626"
-                />
-                <path
-                  d="M 88 225 C 96 220, 108 232, 102 248 L 96 286 L 90 250 Z"
-                  fill="#991b1b"
-                />
-                <circle cx="156" cy="238" r="5" fill="#991b1b" />
-                <circle cx="164" cy="252" r="3" fill="#dc2626" />
-              </g>
-            )}
-
             {/* ============================================================
                 3-F. 胸元の名札・IDカード（訪問者の外側左胸＝向かって右側胸ポケット付近 x=180〜210 に常時描画）
                 初期隙間（12%）では閉まっている右側エレベーター扉の裏に物理的に完全遮蔽され、
@@ -1745,56 +1723,6 @@ const VisitorIllustrationSvg = React.memo<VisitorIllustrationProps>(
                 />
               </g>
             )}
-
-            {/* ============================================================
-                3-H. 65%覗き込みで露呈する血塗れの凶器（包丁と握り込む骨張った拳）
-                ============================================================ */}
-            {appearance.hasWeapon && (
-              <g transform="translate(50, 206) rotate(-18)">
-                {/* 刃の背後の赤い殺気ハロー（ブラーなしのソリッド半透明ポリゴン） */}
-                <polygon
-                  points="10,48 6,-48 26,-26 36,48"
-                  fill="#dc2626"
-                  opacity="0.24"
-                />
-                {/* 柳刃・文化包丁の鋭利なブレード（鋼の明部と血の暗部） */}
-                <path
-                  d="M 15 44 L 12 -42 C 22 -28, 30 -4, 31 44 Z"
-                  fill="#d6d3d1"
-                  stroke="#18181b"
-                  strokeWidth="1.6"
-                />
-                <path
-                  d="M 15 44 L 12 -42 L 19 -18 L 20 44 Z"
-                  fill="#f5f5f4"
-                />
-                {/* 刃先にべっとり付着した鮮血 */}
-                <path
-                  d="M 12 -42 C 18 -24, 24 4, 22 38 L 15 38 Z"
-                  fill="#991b1b"
-                />
-                <path
-                  d="M 12 -42 C 16 -26, 19 -6, 18 22 L 14 22 Z"
-                  fill="#ef4444"
-                />
-                {/* 柄（ハンドル）と鍔 */}
-                <rect x="13" y="42" width="18" height="6" fill="#52525b" stroke="#09090b" strokeWidth="1.2" />
-                <rect x="15" y="48" width="12" height="32" rx="2" fill="#1c1917" stroke="#09090b" strokeWidth="1.4" />
-                {/* 包丁を強く握りしめる節くれだった指（逆光シルエット） */}
-                <path
-                  d="M 8 52 C 8 46, 30 46, 30 53 C 30 66, 28 74, 14 74 C 8 72, 8 60, 8 52 Z"
-                  fill="#18181b"
-                  stroke="#050507"
-                  strokeWidth="1.6"
-                />
-                <line x1="11" y1="57" x2="28" y2="57" stroke="#050507" strokeWidth="1.4" />
-                <line x1="11" y1="63" x2="28" y2="63" stroke="#050507" strokeWidth="1.4" />
-                <line x1="12" y1="69" x2="27" y2="69" stroke="#050507" strokeWidth="1.4" />
-                {/* 刃先から滴る血の雫 */}
-                <path d="M 12 -44 L 10 -54 L 14 -54 Z" fill="#ef4444" />
-                <circle cx="12" cy="-58" r="2.2" fill="#dc2626" />
-              </g>
-            )}
           </g>
 
           {/* ============================================================
@@ -1943,12 +1871,6 @@ const VisitorIllustrationSvg = React.memo<VisitorIllustrationProps>(
                 <ellipse cx="157" cy="79" rx="11" ry="6" fill="#000000" />
                 <circle cx="123" cy="79.5" r="1.5" fill="#f5f5f4" />
                 <circle cx="157" cy="79.5" r="1.5" fill="#f5f5f4" />
-                {appearance.hasBloodStains && (
-                  <>
-                    <path d="M 122 86 L 120 110 L 124 106 Z" fill="#991b1b" />
-                    <path d="M 158 86 L 156 112 L 160 107 Z" fill="#991b1b" />
-                  </>
-                )}
               </g>
             )}
 
@@ -2388,25 +2310,13 @@ export const VisitorView: React.FC<VisitorViewProps> = React.memo(({
   doorOpenPercent,
   closeClicksRemaining: _closeClicksRemaining,
   isHoldingOpen = false,
-  isPeekTransformed = false,
 }) => {
   const showVisitor =
     visitor &&
     (gameState === 'ARRIVING' || gameState === 'JUDGING' || gameState === 'EVENT_RESULT') &&
     doorOpenPercent > 2;
-  // 65%を超えたか、一度でも65%変化がトリガーされた場合は変化後の外見を適用
-  const threshold = visitor?.peekTransformation?.thresholdPercent ?? 65;
-  const isTransformed = Boolean(
-    visitor?.peekTransformation && (isPeekTransformed || doorOpenPercent >= threshold)
-  );
 
-  const effectiveAppearance = useMemo(() => {
-    if (!visitor) return undefined;
-    if (isTransformed && visitor.peekTransformation) {
-      return { ...visitor.appearance, ...visitor.peekTransformation.revealedAppearance };
-    }
-    return visitor.appearance;
-  }, [visitor, isTransformed]);
+  const effectiveAppearance = visitor?.appearance;
 
   // 扉を初期隙間（12%）から広げて「覗き込んでいる」度合い (0.0 〜 1.0)
   const peekRatio = Math.max(0, Math.min(1, (doorOpenPercent - 12) / 60));

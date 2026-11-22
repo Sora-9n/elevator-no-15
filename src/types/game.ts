@@ -40,15 +40,6 @@ export interface VisitorAppearance {
   hasNameTag?: boolean;      // 名札の有無
   hasPackage?: boolean;      // 配達物・カバン
   hasUmbrella?: boolean;
-  hasWeapon?: boolean;       // 65%以上開けた時に見える凶器（血の包丁など）
-  hasBloodStains?: boolean;  // 65%以上開けた時に見える衣服の血痕
-}
-
-export interface PeekTransformation {
-  type: 'REVEAL_THREAT';
-  thresholdPercent: number;  // 変化が発生する扉の開放率（例: 65）
-  revealedDialogue: string;  // 65%を超えた瞬間に変化するセリフ
-  revealedAppearance: Partial<VisitorAppearance>;
 }
 
 export interface VisitorData {
@@ -60,10 +51,6 @@ export interface VisitorData {
   enteredDialogue: string;   // 100%開けて乗せた時のセリフ
   rejectedDialogue: string;  // 閉め出した時のセリフ・反応
   appearance: VisitorAppearance;
-  /**
-   * 扉を60%〜70%（65%）まで開けて覗き込んだ際に発生する段階的変化
-   */
-  peekTransformation?: PeekTransformation;
   /**
    * 2階で固定出現するトゥルーエンドの鍵となる女性フラグ
    */
@@ -101,12 +88,12 @@ export interface NoticeRule {
 
 export interface ScrapMemo {
   id: string;
+  variant: 'LOG' | 'BLOODY';
   buttonLabel: string;
-  shortBadgeLabel: string;
+  prepareBannerLabel: string;
   sourceLabel: string;
   title: string;
   content: string;
-  unlockedAtFloor: 15 | 10 | 5;
 }
 
 export type CorruptedMemo = ScrapMemo;
