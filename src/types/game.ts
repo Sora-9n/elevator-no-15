@@ -28,6 +28,32 @@ export interface CabinRequest {
   failureReason: string;     // 未対処時のクレームトースト理由
 }
 
+export type HairArchetype =
+  | 'KEY_WOMAN_LONG'
+  | 'ANOMALY_WET_LONG'
+  | 'FEMALE_COAT_BOB'
+  | 'SHOULDER_LONG'
+  | 'PARTED_NEAT'
+  | 'SLICKED_BACK'
+  | 'HEAVY_BANGS'
+  | 'MESSY_SHORT'
+  | 'HOODED_HUNCH';
+
+export type GarmentArchetype =
+  | 'FORMER_INSPECTOR_UNIFORM'
+  | 'TAILORED_SUIT'
+  | 'SECURITY_UNIFORM'
+  | 'RED_TRENCH_COAT'
+  | 'OVERCOAT_CARDIGAN'
+  | 'DELIVERY_JACKET'
+  | 'LOUNGE_HOODIE';
+
+export type PoseArchetype =
+  | 'ARMS_DOWN'
+  | 'HANDS_IN_POCKETS'
+  | 'CLASPED_LOW'
+  | 'CARRYING_PACKAGE';
+
 export interface VisitorAppearance {
   silhouetteType: 'SLENDER' | 'HUNCHED' | 'BROAD' | 'TALL_DISTORTED' | 'SUIT';
   clothingColor: string;     // Hex color
@@ -36,6 +62,11 @@ export interface VisitorAppearance {
   mouthStyle: 'NEUTRAL' | 'SMILE' | 'SMIRK' | 'JAGGED_GRIN' | 'OPEN_VOID';
   glitchLevel: 'NONE' | 'SUBTLE' | 'HEAVY';
   headTiltDeg?: number;
+  hairStyle?: HairArchetype;
+  garment?: GarmentArchetype;
+  pose?: PoseArchetype;
+  packageStyle?: 'CARDBOARD_BOX' | 'PAPER_BAG';
+  hasGlasses?: boolean;
   hasCap?: boolean;          // 警備員の制帽・配達員の帽子
   hasNameTag?: boolean;      // 名札の有無
   hasPackage?: boolean;      // 配達物・カバン

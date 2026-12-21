@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ClipboardCheck, Wind } from 'lucide-react';
+import { ClipboardCheck, Fan, FileText } from 'lucide-react';
 import type { GameState, MovingCabinEvent, ScrapMemo, VisitorData } from '../types/game';
 import { STORY_TEXTS } from '../data/storyTexts';
 import { VisitorView } from './VisitorView';
@@ -80,13 +80,24 @@ export const ElevatorDoor: React.FC<ElevatorDoorProps> = React.memo(({
           isHoldingOpen={isHoldingOpen}
         />
 
+        {/* 上部の扉レール（戸当たり上枠・ボルト影） */}
+        <div className="absolute top-0 inset-x-0 h-3 bg-gradient-to-b from-black via-stone-950 to-stone-900/90 border-b border-stone-800/80 z-30 pointer-events-none flex items-center justify-between px-4">
+          <span className="w-1 h-1 rounded-full bg-stone-700/70 shadow-inner" />
+          <span className="h-[2px] flex-1 mx-4 bg-black/90 rounded-full" />
+          <span className="w-1 h-1 rounded-full bg-stone-700/70 shadow-inner" />
+        </div>
+
+        {/* 左右の戸枠内影（扉が重厚な鋼枠の奥に収まって見える立体陰影） */}
+        <div className="absolute top-0 bottom-0 left-0 w-4 bg-gradient-to-r from-black/80 to-transparent z-30 pointer-events-none" />
+        <div className="absolute top-0 bottom-0 right-0 w-4 bg-gradient-to-l from-black/80 to-transparent z-30 pointer-events-none" />
+
         {/* 手前のレイヤー：左側の金属扉（GPU translate3dで描画） */}
         <div
           id="elevator-door-left"
-          className={`absolute top-0 bottom-0 left-0 w-1/2 metal-door-surface border-r-[4px] z-20 flex flex-col justify-center overflow-visible shadow-[14px_0_35px_rgba(0,0,0,0.95)] ${
+          className={`absolute top-0 bottom-0 left-0 w-1/2 metal-door-surface border-r-[2px] z-20 overflow-visible shadow-[14px_0_35px_rgba(0,0,0,0.95)] ${
             isPryingDoor
-              ? 'border-red-600 shadow-[14px_0_40px_rgba(220,38,38,0.6)]'
-              : 'border-stone-950'
+              ? 'border-red-700 shadow-[14px_0_40px_rgba(185,28,28,0.65)]'
+              : 'border-black'
           }`}
           style={{
             transform: `translate3d(-${slideOffsetPercent}%, 0, 0)`,
@@ -94,10 +105,25 @@ export const ElevatorDoor: React.FC<ElevatorDoorProps> = React.memo(({
             transition: doorTransformTransition,
           }}
         >
-          <div className="mx-4 h-3/5 border border-stone-800/45 bg-black/15 rounded-xs" />
+          {/* 縦方向の淡いヘアライン反射帯 */}
+          <div className="absolute inset-y-0 left-[22%] w-[18%] bg-gradient-to-r from-transparent via-white/[0.032] to-transparent pointer-events-none" />
+          {/* 左上：非常解錠穴（控えめな三角／丸キーホール） */}
+          <div className="absolute top-[16%] left-[12%] w-4 h-4 rounded-full bg-stone-950 border border-stone-700/60 shadow-[inset_0_1px_2px_rgba(0,0,0,0.95),0_1px_0_rgba(255,255,255,0.05)] flex items-center justify-center pointer-events-none">
+            <div className="w-1.5 h-1.5 bg-black border border-stone-600/40 rotate-45" />
+          </div>
+          {/* 外寄り中段：色褪せた小ステッカー（戸袋注意） */}
+          <div className="absolute top-[42%] left-[10%] px-1.5 py-1 bg-stone-950/75 border border-amber-700/45 text-[8px] font-bold tracking-wider text-amber-500/65 opacity-45 pointer-events-none leading-none select-none">
+            戸袋注意
+          </div>
+          {/* 下部：蹴込板（キックプレート）の暗帯と細線 */}
+          <div className="absolute bottom-0 inset-x-0 h-14 bg-gradient-to-b from-black/35 via-stone-950/55 to-black/80 border-t border-stone-700/30 pointer-events-none" />
+          {/* 戸先エッジの金属見切り＋黒ゴム製戸先パッキン */}
+          <div className="absolute top-0 bottom-0 right-2.5 w-[2px] bg-gradient-to-b from-stone-800/40 via-stone-500/25 to-stone-900/50 pointer-events-none" />
           <div
             className={`absolute top-0 bottom-0 right-0 w-2.5 shadow-xl transition-colors ${
-              isPryingDoor ? 'bg-red-800 shadow-[0_0_12px_rgba(239,68,68,0.9)]' : 'bg-stone-950'
+              isPryingDoor
+                ? 'bg-red-900 shadow-[0_0_12px_rgba(220,38,38,0.85)]'
+                : 'bg-[#090909] border-l border-stone-800/60'
             }`}
           />
 
@@ -115,10 +141,10 @@ export const ElevatorDoor: React.FC<ElevatorDoorProps> = React.memo(({
         {/* 手前のレイヤー：右側の金属扉（GPU translate3dで描画） */}
         <div
           id="elevator-door-right"
-          className={`absolute top-0 bottom-0 right-0 w-1/2 metal-door-surface border-l-[4px] z-20 flex flex-col justify-center overflow-visible shadow-[-14px_0_35px_rgba(0,0,0,0.95)] ${
+          className={`absolute top-0 bottom-0 right-0 w-1/2 metal-door-surface border-l-[2px] z-20 overflow-visible shadow-[-14px_0_35px_rgba(0,0,0,0.95)] ${
             isPryingDoor
-              ? 'border-red-600 shadow-[-14px_0_40px_rgba(220,38,38,0.6)]'
-              : 'border-stone-950'
+              ? 'border-red-700 shadow-[-14px_0_40px_rgba(185,28,28,0.65)]'
+              : 'border-black'
           }`}
           style={{
             transform: `translate3d(${slideOffsetPercent}%, 0, 0)`,
@@ -126,10 +152,21 @@ export const ElevatorDoor: React.FC<ElevatorDoorProps> = React.memo(({
             transition: doorTransformTransition,
           }}
         >
-          <div className="mx-4 h-3/5 border border-stone-800/45 bg-black/15 rounded-xs" />
+          {/* 縦方向の淡いヘアライン反射帯 */}
+          <div className="absolute inset-y-0 right-[26%] w-[16%] bg-gradient-to-r from-transparent via-white/[0.026] to-transparent pointer-events-none" />
+          {/* 外寄り中段：色褪せた小ステッカー（挟まれ注意） */}
+          <div className="absolute top-[42%] right-[10%] px-1.5 py-1 bg-stone-950/75 border border-stone-700/50 text-[8px] font-bold tracking-wider text-stone-400/70 opacity-45 pointer-events-none leading-none select-none">
+            挟込注意
+          </div>
+          {/* 下部：蹴込板（キックプレート）の暗帯と細線 */}
+          <div className="absolute bottom-0 inset-x-0 h-14 bg-gradient-to-b from-black/35 via-stone-950/55 to-black/80 border-t border-stone-700/30 pointer-events-none" />
+          {/* 戸先エッジの金属見切り＋黒ゴム製戸先パッキン */}
+          <div className="absolute top-0 bottom-0 left-2.5 w-[2px] bg-gradient-to-b from-stone-800/40 via-stone-500/20 to-stone-900/50 pointer-events-none" />
           <div
             className={`absolute top-0 bottom-0 left-0 w-2.5 shadow-xl transition-colors ${
-              isPryingDoor ? 'bg-red-800 shadow-[0_0_12px_rgba(239,68,68,0.9)]' : 'bg-stone-950'
+              isPryingDoor
+                ? 'bg-red-900 shadow-[0_0_12px_rgba(220,38,38,0.85)]'
+                : 'bg-[#090909] border-r border-stone-800/60'
             }`}
           />
 
@@ -250,15 +287,15 @@ export const ElevatorDoor: React.FC<ElevatorDoorProps> = React.memo(({
                       id="keywoman-trial-warning-banner"
                       className="absolute top-3 inset-x-3 z-30 flex justify-center pointer-events-none"
                     >
-                      <div className="bg-red-950/95 border-2 border-red-500 text-red-100 px-3 py-2 rounded-xs shadow-[0_0_28px_rgba(220,38,38,0.85)] max-w-sm w-full font-mincho text-center">
-                        <div className="flex items-center justify-between gap-2 text-[10px] font-bold text-amber-300 border-b border-red-800/80 pb-1 mb-1">
-                          <span>SYSTEM OVERRIDE // 緊急処分命令</span>
+                      <div className="bg-red-950/95 border border-red-600 text-red-100 px-3 py-2 rounded-xs shadow-lg max-w-sm w-full font-mincho text-center">
+                        <div className="flex items-center justify-between gap-2 text-[10px] font-bold text-amber-300 border-b border-red-900/80 pb-1 mb-1">
+                          <span>緊急処分命令</span>
                           <span className="font-seven-seg text-xs text-red-300">
                             {(movingEvent.timeLeftMs / 1000).toFixed(1)}s
                           </span>
                         </div>
                         <p className="text-[11px] sm:text-xs font-extrabold leading-snug">
-                          対象が擬態を解きつつある。直ちに【非常ベル】で処分を実行しろ
+                          対象が擬態を解きつつある。直ちに非常ベルで処分を実行しろ
                         </p>
                       </div>
                     </div>
@@ -342,96 +379,98 @@ export const ElevatorDoor: React.FC<ElevatorDoorProps> = React.memo(({
                       </g>
 
                       {/* プレイヤーの右肩越し（背後）に不気味に覗き込む怪異 */}
-                      <g transform="translate(212, 168) rotate(-16)">
+                      <g transform="translate(212, 168) rotate(-14)">
+                        {/* 胴体シルエット（薄い輪郭のみ浮かび上がる） */}
                         <path
-                          d="M -88 260 L -62 68 C -48 42, -26 34, -15 24 L -13 -4 L 13 -4 L 15 24 C 26 34, 48 42, 62 68 L 88 260 Z"
-                          fill="#09090b"
-                          stroke="rgba(220, 38, 38, 0.42)"
-                          strokeWidth="1.6"
+                          d="M -88 260 L -64 68 C -50 42, -26 34, -15 24 L -13 -4 L 13 -4 L 15 24 C 26 34, 50 42, 64 68 L 88 260 Z"
+                          fill="#08080a"
+                          stroke="rgba(153, 27, 27, 0.28)"
+                          strokeWidth="1.2"
                         />
                         <path
                           d="M -11 0 L -4 34 M 11 0 L 4 34 M -32 36 Q 0 46 32 36"
                           fill="none"
-                          stroke="#7f1d1d"
-                          strokeWidth="1.8"
+                          stroke="rgba(127, 29, 29, 0.55)"
+                          strokeWidth="1.3"
+                        />
+                        {/* 濡れて張り付く長髪の背面 */}
+                        <path
+                          d="M 0 -78 C -36 -78, -52 -52, -50 -8 C -51 20, -56 46, -54 70 L -41 44 L -37 -10 L 37 -10 L 41 44 L 54 70 C 56 46, 51 20, 50 -8 C 52 -52, 36 -78, 0 -78 Z"
+                          fill="#040406"
+                        />
+                        {/* 頭部シルエット */}
+                        <path
+                          d="M 0 -70 C -30 -70, -44 -48, -42 -20 C -40 -4, -34 12, -24 25 C -14 35, -6 39, 0 40 C 6 39, 14 35, 24 25 C 34 12, 40 -4, 42 -20 C 44 -48, 30 -70, 0 -70 Z"
+                          fill="#0e0c0f"
+                          stroke="rgba(185, 28, 28, 0.34)"
+                          strokeWidth="1.2"
                         />
                         <path
-                          d="M 0 -78 C -36 -78, -52 -52, -50 -10 L -56 64 L -40 42 L -36 -12 L 36 -12 L 40 42 L 56 64 L 50 -10 C 52 -52, 36 -78, 0 -78 Z"
-                          fill="#050507"
+                          d="M 0 -70 C 4 -42, 2 -14, 0 40 C 8 39, 16 35, 24 25 C 34 12, 40 -4, 42 -20 C 44 -48, 30 -70, 0 -70 Z"
+                          fill="#060507"
                         />
+                        {/* 有機的で不揃いな濡れ前髪（直線ジグザグを廃止） */}
                         <path
-                          d="M 0 -70 C -30 -70, -44 -48, -42 -20 C -40 -4, -34 12, -24 24 C -14 34, -6 38, 0 39 C 6 38, 14 34, 24 24 C 34 12, 40 -4, 42 -20 C 44 -48, 30 -70, 0 -70 Z"
-                          fill="#100d10"
-                          stroke="rgba(248, 113, 113, 0.55)"
-                          strokeWidth="1.6"
-                        />
-                        <path
-                          d="M 0 -70 C 4 -42, 2 -14, 0 39 C 8 38, 16 34, 24 24 C 34 12, 40 -4, 42 -20 C 44 -48, 30 -70, 0 -70 Z"
-                          fill="#070507"
-                        />
-                        <path
-                          d="M -42 -32 L -28 -46 L -18 -30 L -6 -48 L 6 -28 L 18 -46 L 30 -30 L 42 -34 C 38 -56, 24 -70, 0 -70 C -24 -70, -38 -56, -42 -32 Z"
-                          fill="#050507"
+                          d="M -42 -30 C -40 -55, -24 -71, 0 -71 C 24 -71, 40 -55, 42 -30 L 36 -18 C 33 -34, 28 -44, 24 -28 C 20 -12, 16 -38, 12 -42 C 8 -20, 4 -30, 1 -16 C -2 -34, -8 -44, -12 -24 C -16 -38, -22 -42, -27 -20 C -30 -38, -36 -36, -42 -30 Z"
+                          fill="#040406"
                         />
 
-                        <path
-                          d="M -32 -25 C -27 -33, -10 -32, -7 -23 C -8 -14, -14 -10, -22 -10 C -30 -11, -33 -17, -32 -25 Z"
-                          fill="#000000"
-                        />
-                        <circle cx="-19" cy="-21" r="4" fill="#dc2626" />
-                        <circle cx="-19.5" cy="-21.5" r="1.5" fill="#ffffff" />
+                        {/* 深く窪んだ眼窩と小さな赤黒い眼光 */}
+                        <ellipse cx="-20" cy="-21" rx="13" ry="8" fill="#000000" opacity="0.95" />
+                        <circle cx="-19.5" cy="-21" r="2.6" fill="#991b1b" />
+                        <circle cx="-19.8" cy="-21.4" r="0.9" fill="#fca5a5" opacity="0.85" />
 
-                        <path
-                          d="M 7 -23 C 10 -32, 27 -33, 32 -25 C 33 -17, 30 -11, 22 -10 C 14 -10, 8 -14, 7 -23 Z"
-                          fill="#000000"
-                        />
-                        <circle cx="19" cy="-21" r="4" fill="#dc2626" />
-                        <circle cx="18.5" cy="-21.5" r="1.5" fill="#ffffff" />
+                        <ellipse cx="20" cy="-22" rx="13" ry="8" fill="#000000" opacity="0.95" />
+                        <circle cx="19.5" cy="-22" r="2.6" fill="#991b1b" />
+                        <circle cx="19.2" cy="-22.4" r="0.9" fill="#fca5a5" opacity="0.85" />
 
+                        {/* 鼻梁のわずかな影 */}
+                        <path d="M 0 -16 L -1.5 -2 M 0 -16 L 1.5 -2" stroke="#030304" strokeWidth="2.2" opacity="0.7" />
+
+                        {/* 裂けた暗黒の口腔（赤い線縁取りや三角ギザ歯を廃止し、不揃いの鈍い細歯） */}
                         <path
-                          d="M -26 8 Q 0 34 26 8 Q 0 18 -26 8 Z"
-                          fill="#050507"
-                          stroke="#dc2626"
-                          strokeWidth="1.6"
+                          d="M -25 10 C -18 14, -8 12, 0 11 C 9 10, 18 13, 27 8 C 24 22, 14 31, 0 32 C -14 31, -23 23, -25 10 Z"
+                          fill="#020203"
                         />
                         <path
-                          d="M -18 12 L -15 21 L -10 13 L -5 23 L 0 14 L 5 23 L 10 13 L 15 21 L 18 12"
-                          fill="none"
-                          stroke="#fca5a5"
-                          strokeWidth="1.4"
+                          d="M -28 8 C -26 9.5, -24 11, -22 12 M 29 6 C 27 7.5, 25 9, 23 10"
+                          stroke="#450a0a"
+                          strokeWidth="1.2"
+                          strokeLinecap="round"
                         />
+                        <g fill="#9ca3af" opacity="0.72">
+                          <rect x="-18" y="13" width="2.4" height="5.2" rx="0.6" />
+                          <rect x="-14.2" y="13" width="2.8" height="4.2" rx="0.6" />
+                          <rect x="-10" y="12.5" width="2.3" height="6.0" rx="0.6" />
+                          <rect x="-5.8" y="12" width="2.9" height="4.6" rx="0.6" />
+                          <rect x="-1.2" y="11.8" width="2.7" height="5.6" rx="0.6" />
+                          <rect x="3.2" y="11.8" width="2.4" height="4.4" rx="0.6" />
+                          <rect x="7.4" y="12" width="2.8" height="6.1" rx="0.6" />
+                          <rect x="12" y="12" width="2.4" height="4.8" rx="0.6" />
+                          <rect x="16.2" y="11.4" width="2.2" height="5.2" rx="0.6" />
+                          <rect x="-12" y="24.5" width="2.4" height="3.8" rx="0.6" opacity="0.7" />
+                          <rect x="-5" y="25.5" width="2.5" height="4.2" rx="0.6" opacity="0.75" />
+                          <rect x="1.5" y="25.2" width="2.6" height="3.6" rx="0.6" opacity="0.7" />
+                          <rect x="8.5" y="24.4" width="2.3" height="4.0" rx="0.6" opacity="0.68" />
+                        </g>
                       </g>
 
-                      <g opacity={0.65 + eventUrgency * 0.35}>
+                      {/* 鏡面の左右端からじわりと伸びる細く節張った黒い指影 */}
+                      <g opacity={0.55 + eventUrgency * 0.35} fill="#040405" stroke="rgba(127, 29, 29, 0.38)" strokeWidth="0.9">
                         <path
-                          d={`M 0 180 L ${55 + eventUrgency * 45} 210 L ${45 + eventUrgency * 45} 222 L 0 205 Z`}
-                          fill="#050505"
-                          stroke="#991b1b"
-                          strokeWidth="1.2"
+                          d={`M 0 184 Q ${30 + eventUrgency * 22} 194 ${58 + eventUrgency * 38} 206 C ${64 + eventUrgency * 38} 209 ${62 + eventUrgency * 38} 215 ${55 + eventUrgency * 38} 213 Q ${28 + eventUrgency * 22} 206 0 200 Z`}
                         />
                         <path
-                          d={`M 0 215 L ${68 + eventUrgency * 50} 238 L ${58 + eventUrgency * 50} 250 L 0 238 Z`}
-                          fill="#050505"
-                          stroke="#991b1b"
-                          strokeWidth="1.2"
+                          d={`M 0 214 Q ${38 + eventUrgency * 26} 222 ${72 + eventUrgency * 42} 231 C ${78 + eventUrgency * 42} 234 ${76 + eventUrgency * 42} 240 ${68 + eventUrgency * 42} 238 Q ${34 + eventUrgency * 26} 234 0 229 Z`}
                         />
                         <path
-                          d={`M 0 250 L ${50 + eventUrgency * 45} 268 L ${42 + eventUrgency * 45} 278 L 0 268 Z`}
-                          fill="#050505"
-                          stroke="#991b1b"
-                          strokeWidth="1.2"
+                          d={`M 0 245 Q ${28 + eventUrgency * 20} 252 ${52 + eventUrgency * 34} 260 C ${57 + eventUrgency * 34} 263 ${55 + eventUrgency * 34} 268 ${49 + eventUrgency * 34} 266 Q ${26 + eventUrgency * 20} 262 0 258 Z`}
                         />
                         <path
-                          d={`M 360 175 L ${300 - eventUrgency * 45} 205 L ${308 - eventUrgency * 45} 218 L 360 198 Z`}
-                          fill="#050505"
-                          stroke="#991b1b"
-                          strokeWidth="1.2"
+                          d={`M 360 182 Q ${330 - eventUrgency * 22} 192 ${302 - eventUrgency * 38} 204 C ${296 - eventUrgency * 38} 207 ${298 - eventUrgency * 38} 213 ${305 - eventUrgency * 38} 211 Q ${332 - eventUrgency * 22} 204 360 198 Z`}
                         />
                         <path
-                          d={`M 360 210 L ${288 - eventUrgency * 50} 235 L ${296 - eventUrgency * 50} 248 L 360 232 Z`}
-                          fill="#050505"
-                          stroke="#991b1b"
-                          strokeWidth="1.2"
+                          d={`M 360 212 Q ${322 - eventUrgency * 26} 220 ${288 - eventUrgency * 42} 229 C ${282 - eventUrgency * 42} 232 ${284 - eventUrgency * 42} 238 ${292 - eventUrgency * 42} 236 Q ${326 - eventUrgency * 26} 232 360 227 Z`}
                         />
                       </g>
 
@@ -602,10 +641,10 @@ export const ElevatorDoor: React.FC<ElevatorDoorProps> = React.memo(({
               className="absolute inset-0 z-25 pointer-events-none overflow-hidden"
             >
               {/* 上部排気ダクトへ吸い込まれる気流ライン */}
-              <div className="absolute top-2 inset-x-0 flex justify-center">
-                <div className="bg-emerald-950/90 border border-emerald-400/80 text-emerald-200 px-3 py-1 rounded-full text-[11px] font-bold flex items-center gap-1.5 shadow-[0_0_20px_rgba(16,185,129,0.6)]">
-                  <Wind className="w-3.5 h-3.5 text-emerald-300 animate-spin" style={{ animationDuration: '0.6s' }} />
-                  <span>急速換気システム稼働中（天井ダクトへ強制排気）</span>
+              <div className="absolute top-4 inset-x-0 flex justify-center">
+                <div className="bg-stone-950/92 border border-emerald-700/70 text-emerald-300/90 px-3 py-1 rounded-[2px] text-[11px] font-mincho font-bold flex items-center gap-1.5 shadow-md">
+                  <Fan className="w-3.5 h-3.5 text-emerald-400/90 animate-spin" style={{ animationDuration: '0.6s' }} />
+                  <span>急速換気稼働中（強制排気）</span>
                 </div>
               </div>
               {[18, 34, 50, 66, 82].map((leftPct, i) => (
@@ -640,7 +679,7 @@ export const ElevatorDoor: React.FC<ElevatorDoorProps> = React.memo(({
             >
               <div className="absolute inset-0 bg-red-950/45 door-emergency-light mix-blend-multiply" />
               {isKeyWomanAlertActive && (
-                <div className="relative z-30 bg-red-950/95 border-2 border-red-500 text-red-100 px-3 py-1.5 md:px-3.5 md:py-2 rounded-xs shadow-[0_0_30px_rgba(220,38,38,0.95)] max-w-md w-full text-center font-mincho animate-pulse">
+                <div className="relative z-30 bg-red-950/95 border border-red-600 text-red-100 px-3 py-1.5 md:px-3.5 md:py-2 rounded-xs shadow-lg max-w-md w-full text-center font-mincho">
                   <div className="text-[10px] md:text-[11px] font-black text-amber-300 tracking-widest mb-0.5">
                     {STORY_TEXTS.controlRoom.floor2DoorAlertTitle}
                   </div>
@@ -656,11 +695,11 @@ export const ElevatorDoor: React.FC<ElevatorDoorProps> = React.memo(({
         {/* PREPARE（15F・10F・5F チェックポイント）時の業務指示書プレート */}
         {gameState === 'PREPARE' && (
           <div className="absolute inset-0 z-30 flex flex-col items-center justify-center gap-2.5 p-2.5 sm:p-4 overflow-y-auto overscroll-contain pointer-events-none">
-            <div className="aged-paper border-2 border-stone-800 px-3.5 py-2.5 sm:px-5 sm:py-4 rounded-xs shadow-[0_15px_50px_rgba(0,0,0,0.98)] max-w-sm w-full font-mincho text-stone-900 relative shrink-0 pointer-events-auto">
+            <div className="aged-paper border-2 border-stone-800 px-3.5 py-2.5 sm:px-5 sm:py-4 rounded-none shadow-[0_15px_50px_rgba(0,0,0,0.98)] max-w-md w-full font-mincho text-stone-900 relative shrink-0 pointer-events-auto">
               <div className="flex items-center justify-between border-b-2 border-stone-800 pb-1.5 sm:pb-2 mb-2">
                 <div className="flex items-center gap-1.5 text-stone-950 font-extrabold text-xs tracking-wider">
                   <ClipboardCheck className="w-4 h-4 text-red-900 shrink-0" />
-                  <span>【{floor}階 検問待機所】管理室 通達</span>
+                  <span>{floor}階 検問待機所　管理室通達</span>
                 </div>
                 <span className="border border-red-800 text-red-800 text-[10px] font-extrabold px-1.5 py-0.2 rotate-[-4deg] shrink-0">
                   絶対服従
@@ -668,10 +707,10 @@ export const ElevatorDoor: React.FC<ElevatorDoorProps> = React.memo(({
               </div>
               <p className="text-[11px] sm:text-xs text-stone-900 leading-relaxed font-bold">
                 {floor === 15
-                  ? '保安通達（3通）をすべて確認しろ。確認完了後、操作盤の「▼ 検問開始（応答）」を押して15階の検問を開始しろ。'
+                  ? '保安通達（3通）をすべて確認しろ。確認完了後、操作盤の「検問開始（応答）」を押して15階の検問を開始しろ。'
                   : floor === 10
-                  ? '管理室より規程改定の追加通達（2通）を下達した。未読通達を確認し、「▼ 検問開始（応答）」を押して10階の検問を開始しろ。'
-                  : '管理室より低層階の追加通達（1通）を下達した。未読通達を確認し、「▼ 検問開始（応答）」を押して5階の検問を開始しろ。'}
+                  ? '管理室より規程改定の追加通達（2通）を下達した。未読通達を確認し、「検問開始（応答）」を押して10階の検問を開始しろ。'
+                  : '管理室より低層階の追加通達（1通）を下達した。未読通達を確認し、「検問開始（応答）」を押して5階の検問を開始しろ。'}
               </p>
             </div>
 
@@ -685,25 +724,31 @@ export const ElevatorDoor: React.FC<ElevatorDoorProps> = React.memo(({
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.3, duration: 0.38 }}
                 onClick={() => onOpenMemo(currentFloorMemo)}
-                className={`border-2 px-3.5 py-2 max-w-sm w-full text-left pointer-events-auto cursor-pointer hover:brightness-105 transition-colors ${
+                className={`border px-3 py-2 max-w-md w-full text-left pointer-events-auto cursor-pointer hover:brightness-105 transition-colors ${
                   currentFloorMemo.variant === 'BLOODY'
-                    ? 'bloody-scrap-paper border-red-900/90 shadow-[0_8px_25px_rgba(127,29,29,0.75)]'
-                    : 'aged-paper border-stone-700 shadow-[0_8px_22px_rgba(0,0,0,0.75)]'
+                    ? 'bloody-scrap-paper border-red-900/90 shadow-lg'
+                    : 'aged-paper border-stone-700 shadow-lg'
                 }`}
               >
-                <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center justify-between gap-2.5">
                   <span
-                    className={`text-[11px] sm:text-xs font-mincho font-black ${
+                    className={`flex items-center gap-1.5 text-[11px] leading-snug font-mincho font-black ${
                       currentFloorMemo.variant === 'BLOODY'
                         ? 'text-red-950'
                         : 'text-stone-950'
                     }`}
                   >
-                    {currentFloorMemo.variant === 'BLOODY' ? '🩸' : '📄'}{' '}
-                    {currentFloorMemo.prepareBannerLabel}
+                    <FileText
+                      className={`w-3.5 h-3.5 shrink-0 ${
+                        currentFloorMemo.variant === 'BLOODY'
+                          ? 'text-red-900'
+                          : 'text-stone-700'
+                      }`}
+                    />
+                    <span className="leading-snug">{currentFloorMemo.prepareBannerLabel}</span>
                   </span>
                   <span
-                    className={`shrink-0 text-[9px] font-bold px-1.5 py-0.5 rounded-xs animate-pulse ${
+                    className={`shrink-0 text-[9px] font-bold px-1.5 py-0.5 rounded-[1px] ${
                       currentFloorMemo.variant === 'BLOODY'
                         ? 'bg-red-900 text-red-100'
                         : 'bg-stone-800 text-amber-200'
@@ -735,7 +780,7 @@ export const ElevatorDoor: React.FC<ElevatorDoorProps> = React.memo(({
                 style={{
                   background:
                     floor <= 0
-                      ? 'radial-gradient(circle, rgba(56,189,248,0.45) 0%, rgba(56,189,248,0.12) 40%, rgba(0,0,0,0) 70%)'
+                      ? 'radial-gradient(circle, rgba(148,163,184,0.35) 0%, rgba(148,163,184,0.08) 40%, rgba(0,0,0,0) 70%)'
                       : currentVisitor?.category === 'ANOMALY' ||
                         (currentVisitor?.requiredCloseClicks ?? 1) > 1
                       ? 'radial-gradient(circle, rgba(220,38,38,0.42) 0%, rgba(220,38,38,0.1) 40%, rgba(0,0,0,0) 70%)'
@@ -749,7 +794,7 @@ export const ElevatorDoor: React.FC<ElevatorDoorProps> = React.memo(({
                 <span
                   className={`font-seven-seg text-6xl sm:text-7xl font-black tracking-widest ${
                     floor <= 0
-                      ? 'text-sky-300'
+                      ? 'text-slate-200'
                       : currentVisitor?.category === 'ANOMALY' ||
                         (currentVisitor?.requiredCloseClicks ?? 1) > 1
                       ? 'text-red-500'
@@ -758,11 +803,11 @@ export const ElevatorDoor: React.FC<ElevatorDoorProps> = React.memo(({
                   style={{
                     textShadow:
                       floor <= 0
-                        ? '0 0 26px rgba(56,189,248,0.95)'
+                        ? '0 0 18px rgba(148,163,184,0.65)'
                         : currentVisitor?.category === 'ANOMALY' ||
                           (currentVisitor?.requiredCloseClicks ?? 1) > 1
-                        ? '0 0 26px rgba(239,68,68,0.95)'
-                        : '0 0 24px rgba(245,158,11,0.9)',
+                        ? '0 0 22px rgba(239,68,68,0.75)'
+                        : '0 0 20px rgba(245,158,11,0.65)',
                   }}
                 >
                   {floor <= 0 ? 'B1F' : `${String(floor).padStart(2, '0')}F`}
@@ -772,8 +817,8 @@ export const ElevatorDoor: React.FC<ElevatorDoorProps> = React.memo(({
           )}
         </AnimatePresence>
 
-        {/* 足元の敷居（シル） */}
-        <div className="absolute bottom-0 inset-x-0 h-2.5 bg-gradient-to-r from-stone-900 via-stone-700 to-stone-900 border-t border-stone-600/50 z-25 opacity-75" />
+        {/* 足元の敷居（シル：溝付き金属レール） */}
+        <div className="absolute bottom-0 inset-x-0 h-3 elevator-sill-track border-t border-stone-600/45 z-25 pointer-events-none" />
       </div>
     </div>
   );

@@ -44,23 +44,29 @@ export const BottomConsole: React.FC<BottomConsoleProps> = React.memo(({
   return (
     <footer className="relative z-30 w-full px-2.5 md:px-4 py-1 md:py-2.5 mobile-landscape-bottom bg-stone-950/95 border-t border-stone-800 flex flex-col justify-between gap-1 md:gap-2 shrink-0 md:min-h-[112px] md:max-h-[132px]">
       {/* 上段：訪問者のセリフ字幕（名前や属性のネタバレ表記を完全撤廃） */}
-      <div className="flex-1 flex flex-col justify-center bg-black/75 border border-stone-800/90 rounded px-2.5 md:px-3.5 py-1 md:py-2 overflow-hidden relative">
+      <div className="flex-1 flex flex-col justify-center bg-black/80 border border-stone-800/90 rounded-[2px] px-2.5 md:px-3.5 py-1 md:py-2 overflow-hidden relative shadow-[inset_0_2px_10px_rgba(0,0,0,0.85)]">
         <div className="flex items-center justify-between gap-2 mb-0.5 md:mb-1 whitespace-nowrap">
           <span className="text-[10px] md:text-[11px] font-bold text-stone-400 flex items-center gap-1.5 whitespace-nowrap">
+            {/* 小さなインターホン・スピーカースリット */}
+            <span className="hidden sm:inline-flex flex-col gap-[2px] mr-0.5 opacity-45" aria-hidden="true">
+              <span className="w-2.5 h-[1px] bg-stone-500" />
+              <span className="w-2.5 h-[1px] bg-stone-500" />
+              <span className="w-2.5 h-[1px] bg-stone-500" />
+            </span>
             <span
-              className={`w-2 h-2 rounded-full shrink-0 ${
+              className={`w-1.5 h-1.5 rounded-full shrink-0 ${
                 isTapActive
                   ? activeTapLine?.speakerType === 'SYSTEM'
-                    ? 'bg-red-500 animate-ping'
+                    ? 'bg-red-500'
                     : activeTapLine?.speakerType === 'WOMAN'
-                    ? 'bg-amber-400 animate-pulse'
-                    : 'bg-sky-400 animate-pulse'
+                    ? 'bg-amber-400'
+                    : 'bg-stone-300'
                   : isDangerMovingEvent
-                  ? 'bg-red-500 animate-ping'
+                  ? 'bg-red-500'
                   : gameState === 'JUDGING'
-                  ? 'bg-amber-400 animate-ping'
+                  ? 'bg-amber-400'
                   : activeRequester && gameState === 'MOVING'
-                  ? 'bg-amber-400 animate-ping'
+                  ? 'bg-amber-400'
                   : 'bg-stone-600'
               }`}
             />
@@ -85,10 +91,10 @@ export const BottomConsole: React.FC<BottomConsoleProps> = React.memo(({
 
           {gameState === 'EVENT_RESULT' && eventOutcome && (
             <span
-              className={`text-[10px] md:text-[11px] font-bold px-1.5 md:px-2 py-0.5 rounded whitespace-nowrap truncate max-w-[55%] ${
+              className={`text-[10px] md:text-[11px] font-bold px-1.5 md:px-2 py-0.5 rounded-[2px] whitespace-nowrap truncate max-w-[55%] ${
                 eventOutcome.type.startsWith('SAFE')
-                  ? 'bg-emerald-950 text-emerald-300 border border-emerald-600/60'
-                  : 'bg-red-950 text-red-300 border border-red-600/60'
+                  ? 'bg-emerald-950/90 text-emerald-300 border border-emerald-700/60'
+                  : 'bg-red-950/90 text-red-300 border border-red-700/60'
               }`}
             >
               {eventOutcome.detail}
@@ -96,7 +102,7 @@ export const BottomConsole: React.FC<BottomConsoleProps> = React.memo(({
           )}
 
           {gameState === 'MOVING' && movingEvent && movingEvent.status === 'ACTIVE' && (
-            <span className="text-[10px] md:text-[11px] font-bold px-1.5 md:px-2 py-0.5 rounded bg-red-950 text-red-200 border border-red-500/80 whitespace-nowrap font-seven-seg">
+            <span className="text-[10px] md:text-[11px] font-bold px-1.5 md:px-2 py-0.5 rounded-[2px] bg-red-950/90 text-red-200 border border-red-600/75 whitespace-nowrap font-seven-seg">
               対処猶予 {(movingEvent.timeLeftMs / 1000).toFixed(1)}s
             </span>
           )}
@@ -133,9 +139,9 @@ export const BottomConsole: React.FC<BottomConsoleProps> = React.memo(({
         {isTapActive && (
           <span
             id="console-tap-indicator"
-            className="absolute bottom-1 right-2 text-[10px] font-bold tracking-widest text-amber-400 animate-pulse pointer-events-none"
+            className="absolute bottom-1 right-2 text-[10px] font-bold tracking-widest text-amber-400/90 pointer-events-none"
           >
-            ▼ TAP
+            TAP
           </span>
         )}
       </div>
@@ -160,9 +166,9 @@ export const BottomConsole: React.FC<BottomConsoleProps> = React.memo(({
                   key={`${p.visitor.id}-${p.boardedFloor}-${idx}`}
                   className={`px-2 md:px-2.5 py-0.5 rounded text-[11px] md:text-xs font-bold flex items-center gap-1.5 shrink-0 border whitespace-nowrap ${
                     hasUnfulfilled
-                      ? 'bg-amber-950/90 border-amber-400 text-amber-200 animate-pulse'
+                      ? 'bg-amber-950/90 border-amber-500 text-amber-200'
                       : p.visitor.isKeyWoman
-                      ? 'bg-stone-900 border-amber-500/70 text-amber-200'
+                      ? 'bg-stone-900 border-amber-600/70 text-amber-200'
                       : 'bg-stone-900 border-stone-700 text-stone-200'
                   }`}
                 >

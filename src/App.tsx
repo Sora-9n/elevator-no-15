@@ -35,11 +35,8 @@ import {
   RotateCcw,
   ShieldCheck,
   Play,
-  Pause,
-  Skull,
   MessageSquareWarning,
   Bell,
-  Wind,
 } from 'lucide-react';
 
 const MAX_SANITY = 3;
@@ -351,7 +348,7 @@ export function App() {
         ).length;
         if (remainingUnread === 0) {
           setActiveSubtitle(
-            `『【${currentFloor}F 通達確認完了】すべての通達を確認した。操作盤の「▼ 検問開始（応答）」を押して${currentFloor}階の検問を開始しろ。』`
+            `『${currentFloor}F 通達確認完了：すべての通達を確認した。操作盤の「検問開始（応答）」を押して${currentFloor}階の検問を開始しろ。』`
           );
         }
       }
@@ -483,9 +480,9 @@ export function App() {
     setToastAlert(null);
 
     setActiveSubtitle(
-      `『【15F 待機所 // ${formatShiftCode(
+      `『15F 待機所・${formatShiftCode(
         shiftCountRef.current
-      )}】保安通達（3通）をすべて確認しろ。確認完了後、「▼ 検問開始（応答）」を押して15階の検問を開始しろ。』`
+      )}：保安通達（3通）をすべて確認しろ。確認完了後、「検問開始（応答）」を押して15階の検問を開始しろ。』`
     );
     gameStateRef.current = 'PREPARE';
     setGameState('PREPARE');
@@ -758,10 +755,10 @@ export function App() {
           setSanity(nextSanity);
 
           const timeoutPrefix =
-            decision === 'TIMEOUT_BOARD' ? '【時間超過】強制開扉／' : '';
+            decision === 'TIMEOUT_BOARD' ? '時間超過・強制開扉／' : '';
           outcome = {
             type: 'MISTAKE_BOARDED_THREAT',
-            title: '【重大失態】危険個体の侵入を許した',
+            title: '重大失態：危険個体の侵入を許した',
             detail: `${timeoutPrefix}精神力 -${visitor.sanityDamage}`,
             sanityDelta: -visitor.sanityDamage,
             complaintDelta: 0,
@@ -769,7 +766,7 @@ export function App() {
           setActiveSubtitle(visitor.enteredDialogue);
           showToast(
             'DANGER',
-            '【管理室警告】規程違反個体の侵入',
+            '管理室警告：規程違反個体の侵入',
             `『規程違反個体の侵入を許した。業務監査記録に重大過失として記載する。』（精神力 -${visitor.sanityDamage}）`
           );
         } else {
@@ -796,7 +793,7 @@ export function App() {
 
           outcome = {
             type: 'SAFE_BOARDED',
-            title: '【検閲通過】乗客収容完了',
+            title: '検閲通過：乗客収容完了',
             detail: `${currentFloor}Fより収容（残${stayFloors}階で退出）`,
             sanityDelta: 0,
             complaintDelta: 0,
@@ -815,7 +812,7 @@ export function App() {
           setRepelledThreatCount((prev) => prev + 1);
           outcome = {
             type: 'SAFE_REJECTED_THREAT',
-            title: '【排除完了】不適格対象を遮断',
+            title: '排除完了：不適格対象を遮断',
             detail: `${currentFloor}F 通過完了`,
             sanityDelta: 0,
             complaintDelta: 0,
@@ -830,7 +827,7 @@ export function App() {
 
           outcome = {
             type: 'MISTAKE_REJECTED_RESIDENT',
-            title: '【管理室警告】正規住人を閉め出した',
+            title: '管理室警告：正規住人を閉め出した',
             detail: `苦情累積 ${nextComplaints}/${MAX_COMPLAINTS}`,
             sanityDelta: 0,
             complaintDelta: 1,
@@ -838,7 +835,7 @@ export function App() {
           setActiveSubtitle(visitor.rejectedDialogue);
           showToast(
             'COMPLAINT',
-            `【管理室警告】不当閉鎖 (${nextComplaints}/${MAX_COMPLAINTS})`,
+            `管理室警告：不当閉鎖 (${nextComplaints}/${MAX_COMPLAINTS})`,
             '『正規住人の不当な閉鎖を確認した。監視カメラで全て記録している。以後注意しろ。』'
           );
         }
@@ -978,22 +975,22 @@ export function App() {
         if (nextFloor === 10) {
           showToast(
             'INFO',
-            '【管理室通達】10F 到着・追加通達下達',
+            '管理室通達：10F 到着・追加通達下達',
             '『規程改定の追加通達（2通）を下達した。内容を確認し、10階の検問を開始しろ。』',
             2600
           );
           setActiveSubtitle(
-            '『【10F 待機所】追加通達（2通）を下達した。確認完了後、「▼ 検問開始（応答）」を押して10階の検問を開始しろ。』'
+            '『10F 待機所：追加通達（2通）を下達した。確認完了後、「検問開始（応答）」を押して10階の検問を開始しろ。』'
           );
         } else {
           showToast(
             'INFO',
-            '【管理室通達】5F 到着・追加通達下達',
+            '管理室通達：5F 到着・追加通達下達',
             '『低層階の追加通達（1通）を下達した。確認完了後、5階の検問を開始しろ。』',
             2600
           );
           setActiveSubtitle(
-            '『【5F 待機所】低層階の追加通達（1通）を確認しろ。確認後、「▼ 検問開始（応答）」を押して5階の検問を開始しろ。』'
+            '『5F 待機所：低層階の追加通達（1通）を確認しろ。確認後、「検問開始（応答）」を押して5階の検問を開始しろ。』'
           );
         }
 
@@ -1080,8 +1077,8 @@ export function App() {
         mirrorGhostLowZoneTriggeredRef.current = true;
       }
       const ghostPrompts = [
-        '「『……ふふ、ひとりぼっちだと思った？ あなたの後ろ、立ってるよ』」『扉の鏡面に異常な影を確認した。直ちに【非常ベル】を押し、防衛レーザーを照射しろ。』',
-        '「『……クスクス、後ろ……振り向かないでね』」『金属扉の鏡面に接近する影を確認した。直ちに【非常ベル】を押し、防衛レーザーを照射しろ。』',
+        '「……後ろに、立ってるよ。」／『扉の鏡面に異常な影を確認した。直ちに非常ベルを押し、防衛レーザーを照射しろ。』',
+        '「……振り向かないで。」／『金属扉の鏡面に接近する影を確認した。直ちに非常ベルを押し、防衛レーザーを照射しろ。』',
       ];
       scheduledEvent = {
         id: `mirror-${Date.now()}`,
@@ -1120,7 +1117,7 @@ export function App() {
         maxTimeMs: EVENT_MOVING_WINDOW_MS,
         status: 'ACTIVE',
         promptText:
-          '『【管理室警報】床下より有毒な瘴気の噴出を検知した。直ちに【急速換気】ボタンを押して強制排気しろ。』',
+          '『管理室警報：床下より有毒な瘴気の噴出を検知した。直ちに急速換気を押して強制排気しろ。』',
       };
     }
 
@@ -1129,10 +1126,10 @@ export function App() {
       floorsSinceLastMovingEventRef.current += 1;
       if (passengers.length > 0) {
         setActiveSubtitle(
-          `『【下降監視】${floor - 1}階へ降下中……（車内収容者 ${passengers.length} 名・監視カメラ異常なし）』`
+          `『下降監視：${floor - 1}階へ降下中（車内収容者 ${passengers.length} 名・監視カメラ異常なし）』`
         );
       } else {
-        setActiveSubtitle(`『【下降監視】${floor - 1}階へ降下中……（監視カメラ異常なし）』`);
+        setActiveSubtitle(`『下降監視：${floor - 1}階へ降下中（監視カメラ異常なし）』`);
       }
 
       let quietRemaining = QUIET_MOVING_DURATION_MS;
@@ -1150,7 +1147,7 @@ export function App() {
 
     // イベントが発生する下降回（降下時間を長く重厚にする）
     floorsSinceLastMovingEventRef.current = 0;
-    setActiveSubtitle(`『【異常降下】${floor - 1}階へ下降中……（シャフト駆動音に変調を検知）』`);
+    setActiveSubtitle(`『異常降下：${floor - 1}階へ下降中（シャフト駆動音に変調を検知）』`);
 
     let countdownInterval: number | null | undefined = null;
     let finishInterval: number | null | undefined = null;
@@ -1316,7 +1313,7 @@ export function App() {
               );
               showToast(
                 'DANGER',
-                '【管理室記録】毒素吸引（精神力 -1）',
+                '管理室記録：毒素吸引（精神力 -1）',
                 '『規定時間内の強制排気が行われなかった。業務過失として記録する。』'
               );
             } else if (currentEv.type === 'MIRROR_GHOST') {
@@ -1331,11 +1328,11 @@ export function App() {
                 );
               }
               setActiveSubtitle(
-                '「『見ィつけた』」――『防衛レーザーの照射遅れにより、車内への侵蝕を許した。』（精神力 -1）'
+                '「……見つけた。」／『防衛レーザーの照射遅れにより、車内への侵蝕を許した。』（精神力 -1）'
               );
               showToast(
                 'DANGER',
-                '【背後侵蝕】防衛照射失敗（精神力 -1）',
+                '背後侵蝕：防衛照射失敗（精神力 -1）',
                 '『指示通りの照射が行われなかった。業務過失として記録する。』'
               );
             } else if (currentEv.type === 'PASSENGER_REQUEST') {
@@ -1354,11 +1351,11 @@ export function App() {
                 )
               );
               setActiveSubtitle(
-                '「『おい、無視するな！管理室に言いつけてやる！』」『乗客の要求に対する未対応を確認した。苦情として記録する。』'
+                '「おい、無視するな！管理室に言いつけてやる！」／『乗客の要求に対する未対応を確認した。苦情として記録する。』'
               );
               showToast(
                 'COMPLAINT',
-                `【管理室警告】要求無視 (${nextComplaints}/${MAX_COMPLAINTS})`,
+                `管理室警告：要求無視 (${nextComplaints}/${MAX_COMPLAINTS})`,
                 '『乗客からの換気要請への未対処を確認した。規定違反として記録する。』'
               );
             }
@@ -1411,7 +1408,7 @@ export function App() {
     doorPercentRef.current = 0;
     setDoorOpenPercent(0);
     setIsArrivingFlash(true);
-    setActiveSubtitle(`『【${floor}F 到着】昇降機が停止した。監視を続けろ。』`);
+    setActiveSubtitle(`『${floor}F 到着：昇降機が停止した。監視を続けろ。』`);
 
     let arrivingElapsed = 0;
     let doorSlideStarted = false;
@@ -1428,7 +1425,7 @@ export function App() {
         doorPercentRef.current = 12;
         setDoorOpenPercent(12);
         setActiveSubtitle(
-          `『【${floor}F 到着】扉がわずかに開いた。相手の身元を通達と照合しろ。』`
+          `『${floor}F 到着：扉がわずかに開いた。相手の身元を通達と照合しろ。』`
         );
       }
 
@@ -1659,7 +1656,7 @@ export function App() {
             setActiveSubtitle(escapeLines[0].text);
             showToast(
               'INFO',
-              '【通信遮断】監視システム完全停止',
+              '通信遮断：監視システム完全停止',
               '制御回線が焼き切れ、搬入口のシャッターの向こうから冷たい夜風が吹き込んだ。',
               3600
             );
@@ -1810,7 +1807,7 @@ export function App() {
       doorPercentRef.current = pushedBackDoor;
       setDoorOpenPercent(pushedBackDoor);
       setActiveSubtitle(
-        `『【扉破壊警報】対象が扉をこじ開けようとしている。【閉扉】ボタンを連打し、直ちに遮断しろ。（残り ${nextRemaining} 回）』`
+        `『扉破壊警報：対象が扉をこじ開けようとしている。閉扉ボタンを連打し、直ちに遮断しろ。（残り ${nextRemaining} 回）』`
       );
     } else {
       resolveJudgingDecision('REJECT');
@@ -1867,7 +1864,7 @@ export function App() {
       movingEventRef.current = resolvedEv;
       setMovingEvent(resolvedEv);
       setActiveSubtitle(
-        '『【急速換気稼働】排気完了を確認した。そのまま下降を継続しろ。』'
+        '『急速換気稼働：排気完了を確認した。そのまま下降を継続しろ。』'
       );
       return;
     }
@@ -1917,11 +1914,11 @@ export function App() {
       const nextComplaints = Math.min(MAX_COMPLAINTS, complaintsRef.current + 1);
       setComplaints(nextComplaints);
       setActiveSubtitle(
-        '「『ちょっと！ 異常もないのに風が強くてうるさいわ！ 管理室に通報するからね！』」『異常のない平時に換気装置を作動させるな。乗客の苦情として記録した。』'
+        '「ちょっと！ 異常もないのに風が強くてうるさいわ！ 管理室に通報するからね！」／『異常のない平時に換気装置を作動させるな。乗客の苦情として記録した。』'
       );
       showToast(
         'COMPLAINT',
-        `【管理室警告】不要稼働通報 (${nextComplaints}/${MAX_COMPLAINTS})`,
+        `管理室警告：不要稼働通報 (${nextComplaints}/${MAX_COMPLAINTS})`,
         '『異常のない平時に強制排気を行うな。乗客から苦情が記録された。累積3件で運行停止とする。』'
       );
 
@@ -1935,7 +1932,7 @@ export function App() {
       }
     } else {
       setActiveSubtitle(
-        '『【管理室監視】異常のない平時に換気装置を作動させるな。指示された場合のみ使用しろ。』'
+        '『管理室監視：異常のない平時に換気装置を作動させるな。指示された場合のみ使用しろ。』'
       );
     }
   }, [showToast]);
@@ -1990,7 +1987,7 @@ export function App() {
       }
 
       setActiveSubtitle(
-        '『【防衛レーザー照射】背後の怪異の焼却を確認した。そのまま下降を継続しろ。』'
+        '『防衛レーザー照射：背後の怪異の焼却を確認した。そのまま下降を継続しろ。』'
       );
       return;
     }
@@ -2006,7 +2003,7 @@ export function App() {
       setCloseClicksRemaining(1);
       soundManager.stopPryingLoop();
       setActiveSubtitle(
-        '『【防衛レーザー威嚇】アーク閃光により対象が怯んだ。直ちに【閉扉】を押して扉を閉め切れ。』'
+        '『防衛レーザー威嚇：アーク閃光により対象が怯んだ。直ちに閉扉を押して扉を閉め切れ。』'
       );
     }
   }, [showToast]);
@@ -2070,9 +2067,9 @@ export function App() {
         willChange: 'transform',
       }}
     >
-      {/* 全体の薄汚れた錆・ビネット・走査線エフェクト */}
+      {/* 全体の薄汚れた錆・ビネット・控えめな走査線エフェクト */}
       <div className="absolute inset-0 grime-overlay z-40 pointer-events-none" />
-      <div className="absolute inset-0 scanlines z-40 pointer-events-none opacity-55" />
+      <div className="absolute inset-0 scanlines z-40 pointer-events-none opacity-25" />
 
       {/* 検問中（JUDGING）に張り紙を拡大している間の「画面のフチが赤暗く脈打つ焦燥感演出」 */}
       {isSlowMotionActive && (
@@ -2081,11 +2078,15 @@ export function App() {
           initial={{ opacity: 0 }}
           animate={{ opacity: [0.35, 0.85, 0.35] }}
           transition={{ duration: 1.1, repeat: Infinity, ease: 'easeInOut' }}
-          className="fixed inset-0 z-55 pointer-events-none border-[14px] border-red-900/90 shadow-[inset_0_0_90px_rgba(185,28,28,0.85)]"
+          className="fixed inset-0 z-55 pointer-events-none"
+          style={{
+            background:
+              'radial-gradient(ellipse at 50% 50%, transparent 48%, rgba(127, 29, 29, 0.55) 84%, rgba(69, 10, 10, 0.88) 100%)',
+          }}
         />
       )}
 
-      {/* 画面上部のトースト通知（クレーム・チェックポイント・危険通知） */}
+      {/* 画面上部のトースト通知（管理室インターホン警告スリップ調） */}
       <AnimatePresence>
         {toastAlert && (
           <motion.div
@@ -2095,24 +2096,24 @@ export function App() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -24 }}
             transition={{ duration: 0.22 }}
-            className={`fixed top-[calc(68px+env(safe-area-inset-top,0px))] md:top-16 left-1/2 -translate-x-1/2 z-50 px-3.5 md:px-4 py-2 md:py-2.5 rounded shadow-[0_10px_35px_rgba(0,0,0,0.95)] border-2 flex items-center gap-2.5 md:gap-3 max-w-lg w-[94%] md:w-[92%] pointer-events-none ${
+            className={`fixed top-[calc(68px+env(safe-area-inset-top,0px))] md:top-16 left-1/2 -translate-x-1/2 z-50 px-3.5 md:px-4 py-2 md:py-2.5 rounded-[2px] shadow-[0_12px_36px_rgba(0,0,0,0.95)] border border-l-[3px] flex items-center gap-2.5 md:gap-3 max-w-lg w-[94%] md:w-[92%] pointer-events-none font-mincho ${
               toastAlert.type === 'COMPLAINT'
-                ? 'bg-red-950/95 border-red-500 text-red-100'
+                ? 'bg-[#160808]/95 border-red-800/80 border-l-red-500 text-red-100'
                 : toastAlert.type === 'DANGER'
-                ? 'bg-red-900/95 border-red-400 text-white'
-                : 'bg-stone-900/95 border-amber-500 text-amber-100'
+                ? 'bg-[#160808]/95 border-red-800/80 border-l-red-500 text-stone-100'
+                : 'bg-[#14120e]/95 border-amber-700/70 border-l-amber-500 text-amber-100'
             }`}
           >
             {toastAlert.type === 'COMPLAINT' || toastAlert.type === 'DANGER' ? (
-              <MessageSquareWarning className="w-5 h-5 text-red-400 shrink-0" />
+              <MessageSquareWarning className="w-4 h-4 md:w-5 md:h-5 text-red-400/90 shrink-0" />
             ) : (
-              <Bell className="w-5 h-5 text-amber-400 shrink-0" />
+              <Bell className="w-4 h-4 md:w-5 md:h-5 text-amber-400/90 shrink-0" />
             )}
             <div className="min-w-0 flex-1">
-              <div className="text-xs font-black tracking-wide truncate">
+              <div className="text-xs font-extrabold tracking-wider truncate">
                 {toastAlert.title}
               </div>
-              <div className="text-[11px] md:text-xs opacity-90 leading-snug">
+              <div className="text-[11px] md:text-xs text-stone-200/90 leading-snug">
                 {toastAlert.message}
               </div>
             </div>
@@ -2120,13 +2121,17 @@ export function App() {
         )}
       </AnimatePresence>
 
-      {/* 怪異侵入時の赤いジャンプスケアフラッシュ演出 */}
+      {/* 怪異侵入時の赤いジャンプスケアフラッシュ演出（角枠を排した滑らかな放射ビネット） */}
       {jumpscareFlash && (
         <motion.div
           initial={{ opacity: 0 }}
-          animate={{ opacity: [0.85, 0.2, 0.75, 0.35] }}
+          animate={{ opacity: [0.85, 0.25, 0.7, 0.35] }}
           transition={{ duration: 0.8 }}
-          className="fixed inset-0 z-40 bg-red-900/70 pointer-events-none border-[16px] border-red-600/80"
+          className="fixed inset-0 z-40 pointer-events-none"
+          style={{
+            background:
+              'radial-gradient(ellipse at 50% 45%, rgba(127, 29, 29, 0.22) 0%, rgba(127, 29, 29, 0.58) 68%, rgba(69, 10, 10, 0.92) 100%)',
+          }}
         />
       )}
 
@@ -2137,7 +2142,7 @@ export function App() {
           initial={{ opacity: 0 }}
           animate={{ opacity: [0.95, 0.25, 0.9, 0.35, 0.85] }}
           transition={{ duration: 0.75, repeat: Infinity }}
-          className="fixed inset-0 z-45 pointer-events-none border-[12px] border-amber-400/90 bg-sky-400/15 shadow-[inset_0_0_95px_rgba(251,191,36,0.75)]"
+          className="fixed inset-0 z-45 pointer-events-none border-[10px] border-amber-500/80 bg-amber-200/10 shadow-[inset_0_0_70px_rgba(245,158,11,0.5)]"
         />
       )}
 
@@ -2347,9 +2352,9 @@ export function App() {
                 <div className="mt-1.5 flex items-center justify-end">
                   <span
                     id="tap-dialogue-next-indicator"
-                    className="text-[11px] sm:text-xs font-black tracking-widest text-amber-400 animate-pulse"
+                    className="text-[11px] sm:text-xs font-bold tracking-widest text-amber-400/90"
                   >
-                    ▼ TAP / CLICK
+                    TAP / CLICK
                   </span>
                 </div>
               </motion.div>
@@ -2405,7 +2410,7 @@ export function App() {
                         {STORY_TEXTS.title.shiftBadgePrefix}：{formatShiftCode(shiftCount)}
                       </span>
                       <span className="text-xs font-extrabold text-red-900 tracking-widest">
-                        ― 夜間特別検問業務 辞令書 ―
+                        夜間特別検問業務 辞令書
                       </span>
                     </div>
                   </div>
@@ -2456,8 +2461,8 @@ export function App() {
                   onClick={startGame}
                   className="w-full py-3 sm:py-3.5 px-4 sm:px-6 bg-stone-900 hover:bg-stone-800 border-2 border-amber-600/80 text-amber-400 font-mincho font-black tracking-widest text-xs sm:text-base rounded-xs shadow-[0_6px_20px_rgba(0,0,0,0.6)] transition-all flex items-center justify-center gap-2 cursor-pointer"
                 >
-                  <Play className="w-4 h-4 fill-current" />
-                  <span>【業務開始】15階 検問待機所へ入る（{formatShiftCode(shiftCount)}）</span>
+                  <Play className="w-4 h-4 fill-current shrink-0" />
+                  <span>業務開始：15階 検問待機所へ入る（{formatShiftCode(shiftCount)}）</span>
                 </button>
 
                 {/* 目立たない控えめな配属データ初期化導線 */}
@@ -2494,45 +2499,34 @@ export function App() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 bg-red-950/95 flex flex-col items-center justify-start p-2 sm:p-4 overflow-y-auto overscroll-contain touch-pan-y"
+            className="fixed inset-0 z-50 bg-black/97 flex flex-col items-center justify-start p-3 sm:p-6 overflow-y-auto overscroll-contain touch-pan-y"
           >
-            <div className="max-w-lg w-full max-h-[92dvh] overflow-y-auto overscroll-contain touch-pan-y bg-stone-950 border-2 border-red-700 rounded-xs p-4 sm:p-6 shadow-[0_0_80px_rgba(220,38,38,0.75)] font-mincho my-auto shrink-0">
-              <div className="flex items-center justify-between border-b-2 border-red-900 pb-3 mb-4">
-                <div className="text-left">
-                  <span className="text-xs font-bold text-red-400 tracking-widest block">
-                    管理室 保安統制課 // 運行停止記録（{formatShiftCode(shiftCount)}）
-                  </span>
-                  <h2 className="text-2xl sm:text-3xl font-extrabold text-red-100 mt-0.5">
-                    昇降機 強制停止・資格剥奪
-                  </h2>
-                </div>
-                <div className="border-2 border-red-500 text-red-400 font-extrabold text-xs px-2 py-1 rotate-[-5deg] shrink-0">
-                  停止済
-                </div>
+            <div className="max-w-lg w-full max-h-[92dvh] overflow-y-auto overscroll-contain touch-pan-y bg-black border-t-2 border-red-900 border-b border-stone-900 px-4 py-6 sm:px-7 sm:py-8 font-mincho my-auto shrink-0">
+              <div className="flex items-center justify-between text-[11px] font-seven-seg tracking-widest text-red-500/90 mb-3">
+                <span>HALT / {formatShiftCode(shiftCount)}</span>
+                <span>POS: {floor <= 0 ? 'B1F' : `${String(floor).padStart(2, '0')}F`}</span>
               </div>
 
-              <div className="flex justify-center my-3">
-                <Skull className="w-12 h-12 text-red-500 animate-pulse" />
-              </div>
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-stone-100 tracking-wider mb-5">
+                昇降機 強制停止
+              </h2>
 
-              <div className="bg-red-950/50 border-2 border-red-800 p-4 rounded-xs text-sm text-red-100 mb-6 leading-relaxed text-left">
-                <div className="text-xs font-bold text-red-400 mb-1.5 flex items-center gap-1.5 border-b border-red-900/80 pb-1">
-                  <AlertOctagon className="w-4 h-4 shrink-0" />
-                  <span>
-                    【停止通知】第十五號昇降機（最終地点：{floor <= 0 ? 'B1F' : `${floor}階`}）
-                  </span>
+              <div className="border-l-2 border-red-900 pl-3.5 py-1 text-sm text-stone-300 mb-7 leading-relaxed text-left">
+                <div className="text-[11px] font-bold text-red-400 mb-1.5 flex items-center gap-1.5">
+                  <AlertOctagon className="w-3.5 h-3.5 shrink-0" />
+                  <span>停止通知・資格剥奪（最終地点：{floor <= 0 ? 'B1F' : `${floor}階`}）</span>
                 </div>
-                {gameOverReason}
+                <p>{gameOverReason}</p>
               </div>
 
               <button
                 id="retry-game-btn"
                 type="button"
                 onClick={startGame}
-                className="w-full py-3 px-6 bg-red-800 hover:bg-red-700 border border-red-500 text-stone-100 font-bold tracking-widest rounded-xs shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full py-3 px-6 bg-stone-950 hover:bg-red-950/70 border border-red-800 text-stone-100 font-bold tracking-widest rounded-xs transition-colors flex items-center justify-center gap-2 cursor-pointer"
               >
-                <RotateCcw className="w-4 h-4" />
-                <span>【再配置】15階から検問をやり直す</span>
+                <RotateCcw className="w-4 h-4 shrink-0" />
+                <span>15階から再配置</span>
               </button>
             </div>
           </motion.div>
@@ -2545,72 +2539,61 @@ export function App() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             className={`fixed inset-0 z-50 flex flex-col items-center justify-start p-2 sm:p-4 overflow-y-auto overscroll-contain touch-pan-y ${
-              endingType === 'TRUE' ? 'bg-[#02050d]/95' : 'bg-black/96'
+              endingType === 'TRUE' ? 'bg-[#060911]/95' : 'bg-black/96'
             }`}
           >
             {endingType === 'TRUE' ? (
-              /* ★ ② TRUE END：地下B1F搬入口突破・深夜の街へ完全脱出リザルト画面 */
-              <div className="max-w-lg w-full max-h-[92dvh] overflow-y-auto overscroll-contain touch-pan-y bg-slate-950/95 border-2 border-slate-600/80 p-2 sm:p-3 shadow-[0_0_90px_rgba(30,58,138,0.65)] my-auto shrink-0">
-                <div className="border border-slate-700 p-4 sm:p-6 text-slate-100 font-mincho bg-gradient-to-b from-slate-950 via-[#070d1b] to-stone-950">
-                  <div className="flex items-center justify-between border-b border-slate-700 pb-3 mb-4 gap-2">
-                    <div className="text-left">
-                      <span className="text-xs font-extrabold text-sky-400/90 tracking-widest block">
-                        {STORY_TEXTS.trueEndResult.headerLabel}
-                      </span>
-                      <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-50 mt-0.5">
-                        {STORY_TEXTS.trueEndResult.title}
-                      </h2>
-                    </div>
-                    <div className="border-2 border-sky-500/80 text-sky-300 font-extrabold text-xs px-2.5 py-1 rotate-[-5deg] shrink-0 bg-sky-950/50">
-                      {STORY_TEXTS.trueEndResult.stampText}
-                    </div>
-                  </div>
-
-                  <div className="flex justify-center my-2.5">
-                    <Wind className="w-11 h-11 text-sky-300/85 animate-pulse" />
-                  </div>
-
-                  <p className="text-xs sm:text-sm text-slate-200 font-bold mb-4 leading-relaxed text-left">
-                    {STORY_TEXTS.trueEndResult.description}
-                  </p>
-
-                  <div className="grid grid-cols-3 divide-x divide-slate-800 border border-slate-700 bg-black/50 mb-5 text-center text-xs">
-                    <div className="p-2 sm:p-2.5">
-                      <span className="text-slate-400 font-bold block text-[10px]">
-                        脱出地点
-                      </span>
-                      <span className="text-base sm:text-lg font-extrabold text-sky-300">
-                        B1F 夜の街
-                      </span>
-                    </div>
-                    <div className="p-2 sm:p-2.5">
-                      <span className="text-slate-400 font-bold block text-[10px]">
-                        残存精神力
-                      </span>
-                      <span className="text-base sm:text-lg font-extrabold text-emerald-300">
-                        {sanity} / {MAX_SANITY}
-                      </span>
-                    </div>
-                    <div className="p-2 sm:p-2.5">
-                      <span className="text-slate-400 font-bold block text-[10px]">
-                        脱出シフト
-                      </span>
-                      <span className="text-base sm:text-lg font-extrabold text-amber-300 font-seven-seg">
-                        {formatShiftCode(shiftCount)}
-                      </span>
-                    </div>
-                  </div>
-
-                  <button
-                    id="play-again-btn"
-                    type="button"
-                    onClick={startGame}
-                    className="w-full py-3 px-6 bg-slate-900 hover:bg-slate-800 border-2 border-sky-500/80 text-sky-200 font-black tracking-widest rounded-xs shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer"
-                  >
-                    <RotateCcw className="w-4 h-4" />
-                    <span>{STORY_TEXTS.trueEndResult.playAgainButton}</span>
-                  </button>
+              /* TRUE END：地下B1F搬入口・静かな夜のリザルト画面 */
+              <div className="max-w-lg w-full max-h-[92dvh] overflow-y-auto overscroll-contain touch-pan-y bg-[#060911] border border-stone-700 p-5 sm:p-7 text-stone-200 font-mincho my-auto shrink-0 shadow-2xl">
+                <div className="border-b border-stone-800 pb-3.5 mb-5 text-left">
+                  <span className="text-[11px] font-bold text-amber-200/80 tracking-widest block mb-1">
+                    {STORY_TEXTS.trueEndResult.headerLabel}
+                  </span>
+                  <h2 className="text-2xl sm:text-3xl font-extrabold text-stone-100 tracking-widest">
+                    {STORY_TEXTS.trueEndResult.title}
+                  </h2>
                 </div>
+
+                <p className="text-xs sm:text-sm text-stone-300 font-medium mb-6 leading-loose text-left">
+                  {STORY_TEXTS.trueEndResult.description}
+                </p>
+
+                <div className="grid grid-cols-3 divide-x divide-stone-800 border-y border-stone-800 py-3 mb-6 text-center text-xs">
+                  <div className="px-2">
+                    <span className="text-stone-500 font-bold block text-[10px] mb-0.5">
+                      脱出地点
+                    </span>
+                    <span className="text-sm sm:text-base font-bold text-stone-200">
+                      B1F 搬入口
+                    </span>
+                  </div>
+                  <div className="px-2">
+                    <span className="text-stone-500 font-bold block text-[10px] mb-0.5">
+                      残存精神力
+                    </span>
+                    <span className="text-sm sm:text-base font-bold text-stone-200 font-seven-seg">
+                      {sanity} / {MAX_SANITY}
+                    </span>
+                  </div>
+                  <div className="px-2">
+                    <span className="text-stone-500 font-bold block text-[10px] mb-0.5">
+                      脱出シフト
+                    </span>
+                    <span className="text-sm sm:text-base font-bold text-amber-200/80 font-seven-seg">
+                      {formatShiftCode(shiftCount)}
+                    </span>
+                  </div>
+                </div>
+
+                <button
+                  id="play-again-btn"
+                  type="button"
+                  onClick={startGame}
+                  className="w-full py-3 px-6 bg-stone-900 hover:bg-stone-800 border border-stone-600 text-stone-200 font-bold tracking-widest rounded-xs transition-colors flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <RotateCcw className="w-4 h-4 shrink-0" />
+                  <span>{STORY_TEXTS.trueEndResult.playAgainButton}</span>
+                </button>
               </div>
             ) : (
               /* ★ ① NORMAL END：管理室公式公文書「第十五號昇降機 検閲業務評価表」（ネタバレ・ヒント撤廃／次シフト再配属） */
@@ -2735,35 +2718,33 @@ export function App() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-60 bg-black/92 flex flex-col items-center justify-start p-2 sm:p-4 select-none overflow-y-auto overscroll-contain touch-pan-y"
+            className="fixed inset-0 z-60 bg-black/88 flex flex-col items-center justify-start p-3 sm:p-6 select-none overflow-y-auto overscroll-contain touch-pan-y"
           >
-            <div className="max-w-md w-full max-h-[92dvh] overflow-y-auto overscroll-contain touch-pan-y metal-panel-surface border-2 border-stone-600 rounded-xs p-4 sm:p-6 shadow-[0_25px_70px_rgba(0,0,0,0.98)] text-center font-mincho relative my-auto shrink-0">
-              <div className="flex items-center justify-between border-b border-stone-700 pb-2 mb-4">
-                <span className="text-xs font-bold text-amber-500 tracking-widest">
-                  【業務中断】管理室監視一時保留
+            <div className="max-w-sm w-full max-h-[92dvh] overflow-y-auto overscroll-contain touch-pan-y bg-stone-950 border border-stone-700 rounded-xs p-5 sm:p-6 text-center font-mincho relative my-auto shrink-0">
+              <div className="flex items-center justify-between border-b border-stone-800 pb-2 mb-4">
+                <span className="text-xs font-bold text-amber-400 tracking-widest">
+                  業務中断
                 </span>
-                <span className="text-xs font-bold text-stone-400">
-                  現在地：{floor <= 0 ? 'B1F' : `${floor}階`}
+                <span className="text-xs font-seven-seg text-stone-400">
+                  {floor <= 0 ? 'B1F' : `${String(floor).padStart(2, '0')}F`}
                 </span>
               </div>
 
-              <Pause className="w-10 h-10 text-amber-500 mx-auto mb-2 animate-pulse" />
-              <h2 className="text-xl font-extrabold text-stone-100 mb-2 tracking-wider">
-                昇降機 一時停止中
+              <h2 className="text-lg font-extrabold text-stone-100 mb-2 tracking-wider">
+                一時停止中
               </h2>
-              <p className="text-xs text-stone-300 mb-6 leading-relaxed">
-                『現在、昇降機は一時停止状態にある。<br />
-                準備ができ次第、下のボタンより検問業務へ復帰しろ。』
+              <p className="text-xs text-stone-400 mb-5 leading-relaxed">
+                昇降機は一時停止状態にある。準備ができたら下のボタンから復帰しろ。
               </p>
 
               <button
                 id="resume-game-btn"
                 type="button"
                 onClick={handleTogglePause}
-                className="w-full py-3 px-6 bg-amber-600 hover:bg-amber-500 text-stone-950 font-black tracking-widest rounded-xs shadow-[0_0_20px_rgba(245,158,11,0.4)] transition-all flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full py-2.5 px-5 bg-amber-600 hover:bg-amber-500 text-stone-950 font-black tracking-widest rounded-xs transition-colors flex items-center justify-center gap-2 cursor-pointer"
               >
-                <Play className="w-4 h-4 fill-current" />
-                <span>【業務再開】検問シフトへ復帰する</span>
+                <Play className="w-4 h-4 fill-current shrink-0" />
+                <span>業務再開</span>
               </button>
             </div>
           </motion.div>

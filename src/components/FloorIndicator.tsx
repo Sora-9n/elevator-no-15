@@ -51,24 +51,24 @@ export const FloorIndicator: React.FC<FloorIndicatorProps> = React.memo(({
 
   const statusText =
     gameState === 'PREPARE'
-      ? '【待機】命令通達査読'
+      ? '待機・通達査読'
       : gameState === 'MOVING'
-      ? '【巡航】シャフト降下中'
+      ? '降下中'
       : gameState === 'ARRIVING'
-      ? '【接車】扉隙間開放'
+      ? '接車・開扉'
       : gameState === 'JUDGING'
       ? isSlowMotion
-        ? `【検閲】文書照合中 (${secondsLeft}s)`
-        : `【検閲】身元照合 (${secondsLeft}s)`
+        ? `文書照合中 (${secondsLeft}s)`
+        : `身元照合 (${secondsLeft}s)`
       : gameState === 'FINAL_DOOR'
       ? floor <= 0
-        ? '【B1F搬入口】手動開扉'
+        ? 'B1F搬入口・手動開扉'
         : isAwaiting1FOverride
-        ? '【01F停止】回路強制遮断待機'
-        : '【01F到着】手動開扉待機'
+        ? '01F停止・回路遮断待機'
+        : '01F到着・手動開扉'
       : gameState === 'EVENT_RESULT'
-      ? '【判定】処理実行中'
-      : '【停止】待機状態';
+      ? '処理実行中'
+      : '待機中';
 
   return (
     <header className="relative z-30 w-full md:h-14 mobile-landscape-header px-2 sm:px-2.5 md:px-3 pt-[max(env(safe-area-inset-top,0px),0.5rem)] pb-1.5 md:py-0 flex flex-col md:flex-row md:items-center md:justify-between gap-1 md:gap-2 border-b border-stone-800 bg-stone-950/95 shrink-0 whitespace-nowrap">
@@ -77,7 +77,7 @@ export const FloorIndicator: React.FC<FloorIndicatorProps> = React.memo(({
         {/* 精神安定度 */}
         <div
           id="sanity-indicator-mobile"
-          className="flex items-center gap-1 bg-black/80 border border-stone-800 px-1.5 py-1 rounded shrink-0"
+          className="flex items-center gap-1 bg-black/80 border border-stone-800 px-1.5 py-1 rounded-[2px] shrink-0"
         >
           <span className="text-[10px] font-bold text-stone-300">精神</span>
           <div className="flex items-center gap-0.5">
@@ -86,12 +86,12 @@ export const FloorIndicator: React.FC<FloorIndicatorProps> = React.memo(({
               return (
                 <div
                   key={idx}
-                  className={`w-3 h-2.5 rounded-xs border transition-all ${
+                  className={`w-3 h-2.5 rounded-[1px] border transition-colors ${
                     active
                       ? sanity === 1
-                        ? 'bg-red-500 border-red-300'
-                        : 'bg-emerald-500 border-emerald-300'
-                      : 'bg-stone-900 border-stone-800 opacity-35'
+                        ? 'bg-red-700/90 border-red-400/70'
+                        : 'bg-emerald-700/90 border-emerald-500/65 shadow-[0_0_4px_rgba(16,185,129,0.28)]'
+                      : 'bg-stone-950 border-stone-800 opacity-45'
                   }`}
                 />
               );
@@ -103,7 +103,7 @@ export const FloorIndicator: React.FC<FloorIndicatorProps> = React.memo(({
         </div>
 
         {/* 中央：階数 */}
-        <div className="flex items-center gap-1 bg-black/90 border border-stone-700/90 px-2.5 py-0.5 rounded shadow-inner shrink-0">
+        <div className="flex items-center gap-1 bg-black/90 border border-stone-700/90 px-2.5 py-0.5 rounded-[2px] shadow-inner shrink-0">
           <ArrowDown
             className={`w-3.5 h-3.5 ${isDanger ? 'text-red-500' : 'text-amber-500'}`}
           />
@@ -120,7 +120,7 @@ export const FloorIndicator: React.FC<FloorIndicatorProps> = React.memo(({
         <div className="flex items-center gap-1 shrink-0">
           <div
             id="complaint-lamps-mobile"
-            className="flex items-center gap-1 bg-black/80 border border-stone-800 px-1.5 py-1 rounded"
+            className="flex items-center gap-1 bg-black/80 border border-stone-800 px-1.5 py-1 rounded-[2px]"
           >
             <span className="text-[10px] font-bold text-stone-300">通報</span>
             <div className="flex items-center gap-0.5">
@@ -131,8 +131,8 @@ export const FloorIndicator: React.FC<FloorIndicatorProps> = React.memo(({
                     key={idx}
                     className={`w-2.5 h-2.5 rounded-full border ${
                       isLit
-                        ? 'bg-red-600 border-red-300 shadow-[0_0_8px_rgba(239,68,68,0.95)] animate-pulse'
-                        : 'bg-stone-900 border-stone-700'
+                        ? 'bg-red-700/90 border-red-400/70 shadow-[0_0_4px_rgba(220,38,38,0.55)]'
+                        : 'bg-stone-950 border-stone-700'
                     }`}
                   />
                 );
@@ -146,7 +146,7 @@ export const FloorIndicator: React.FC<FloorIndicatorProps> = React.memo(({
             disabled={gameState === 'TITLE' || gameState === 'GAMEOVER' || gameState === 'CLEAR'}
             className={`p-1 rounded border cursor-pointer ${
               isPaused
-                ? 'bg-amber-500/20 border-amber-400 text-amber-300 animate-pulse'
+                ? 'bg-amber-950/60 border-amber-500 text-amber-300'
                 : 'bg-stone-900 border-stone-700 text-stone-300'
             } ${
               gameState === 'TITLE' || gameState === 'GAMEOVER' || gameState === 'CLEAR'
@@ -188,10 +188,10 @@ export const FloorIndicator: React.FC<FloorIndicatorProps> = React.memo(({
             gameState === 'PREPARE'
               ? 'text-emerald-400'
               : isAwaiting1FOverride
-              ? 'text-red-400 animate-pulse'
+              ? 'text-red-400'
               : isJudging
               ? isSlowMotion
-                ? 'text-red-400 animate-pulse'
+                ? 'text-red-400'
                 : 'text-amber-400'
               : 'text-stone-400'
           }`}
@@ -227,7 +227,7 @@ export const FloorIndicator: React.FC<FloorIndicatorProps> = React.memo(({
       <div className="hidden md:flex items-center gap-2 shrink-0 whitespace-nowrap">
         <div
           id="sanity-indicator"
-          className="flex items-center gap-2 bg-black/80 border border-stone-800 px-3 py-1.5 rounded whitespace-nowrap shrink-0"
+          className="flex items-center gap-2 bg-black/80 border border-stone-800 px-3 py-1.5 rounded-[2px] whitespace-nowrap shrink-0"
         >
           <span className="text-xs font-bold text-stone-300 whitespace-nowrap">精神安定度</span>
           <div className="flex items-center gap-1">
@@ -236,12 +236,12 @@ export const FloorIndicator: React.FC<FloorIndicatorProps> = React.memo(({
               return (
                 <div
                   key={idx}
-                  className={`w-5 h-3 rounded-xs border transition-colors ${
+                  className={`w-5 h-3 rounded-[1px] border transition-colors ${
                     active
                       ? sanity === 1
-                        ? 'bg-red-500 border-red-300 shadow-[0_0_6px_rgba(239,68,68,0.8)]'
-                        : 'bg-emerald-500 border-emerald-300 shadow-[0_0_6px_rgba(16,185,129,0.5)]'
-                      : 'bg-stone-900 border-stone-800 opacity-35'
+                        ? 'bg-red-700/90 border-red-400/70 shadow-[0_0_5px_rgba(220,38,38,0.5)]'
+                        : 'bg-emerald-700/90 border-emerald-500/65 shadow-[0_0_4px_rgba(16,185,129,0.3)]'
+                      : 'bg-stone-950 border-stone-800 opacity-45'
                   }`}
                 />
               );
@@ -254,14 +254,14 @@ export const FloorIndicator: React.FC<FloorIndicatorProps> = React.memo(({
 
         <span
           id="shift-badge"
-          className="px-2 py-1 rounded bg-black/85 border border-amber-700/60 font-seven-seg text-xs font-bold tracking-wider text-amber-300 shrink-0"
+          className="px-2 py-1 rounded-[2px] bg-black/85 border border-amber-700/60 font-seven-seg text-xs font-bold tracking-wider text-amber-300 shrink-0"
         >
           {shiftBadge}
         </span>
       </div>
 
       {/* 中央：15F ＋ ステータス＆8秒タイマーバー */}
-      <div className="hidden md:flex items-center gap-3 bg-black/90 border border-stone-700/90 px-3.5 py-1 rounded shadow-inner whitespace-nowrap shrink-0">
+      <div className="hidden md:flex items-center gap-3 bg-black/90 border border-stone-700/90 px-3.5 py-1 rounded-[2px] shadow-inner whitespace-nowrap shrink-0">
         {/* 下降矢印＋7セグ階層表示 */}
         <div className="flex items-center gap-1.5">
           <motion.div
@@ -302,7 +302,7 @@ export const FloorIndicator: React.FC<FloorIndicatorProps> = React.memo(({
                   ? 'text-emerald-400'
                   : isJudging
                   ? isSlowMotion
-                    ? 'text-red-400 animate-pulse'
+                    ? 'text-red-400'
                     : 'text-amber-400'
                   : 'text-stone-400'
               }`}
@@ -310,22 +310,22 @@ export const FloorIndicator: React.FC<FloorIndicatorProps> = React.memo(({
               {statusText}
             </span>
           </div>
-          <div className="w-full h-1.5 bg-stone-900 rounded-full overflow-hidden border border-stone-800">
+          <div className="w-full h-1.5 bg-stone-950 rounded-[1px] overflow-hidden border border-stone-800">
             {isJudging ? (
               <div
                 className={`h-full w-full origin-left will-change-transform transition-transform duration-75 ${
                   isSlowMotion
-                    ? 'bg-red-500'
+                    ? 'bg-red-700'
                     : timeProgress < 30
-                    ? 'bg-red-500'
-                    : 'bg-amber-400'
+                    ? 'bg-red-600'
+                    : 'bg-amber-500/90'
                 }`}
                 style={{ transform: `scaleX(${timeProgress / 100})` }}
               />
             ) : (
               <div
                 className={`h-full w-full ${
-                  gameState === 'PREPARE' ? 'bg-emerald-500/40' : 'bg-stone-800/50'
+                  gameState === 'PREPARE' ? 'bg-emerald-700/40' : 'bg-stone-900'
                 }`}
               />
             )}
@@ -337,7 +337,7 @@ export const FloorIndicator: React.FC<FloorIndicatorProps> = React.memo(({
       <div className="hidden md:flex items-center gap-2 shrink-0 whitespace-nowrap">
         <div
           id="complaint-lamps"
-          className="flex items-center gap-2 bg-black/80 border border-stone-800 px-3 py-1.5 rounded whitespace-nowrap"
+          className="flex items-center gap-2 bg-black/80 border border-stone-800 px-3 py-1.5 rounded-[2px] whitespace-nowrap"
         >
           <span className="text-xs font-bold text-stone-300 whitespace-nowrap">通報累積</span>
           <div className="flex items-center gap-1.5">
@@ -348,8 +348,8 @@ export const FloorIndicator: React.FC<FloorIndicatorProps> = React.memo(({
                   key={idx}
                   className={`w-3.5 h-3.5 rounded-full border transition-colors ${
                     isLit
-                      ? 'bg-red-600 border-red-300 shadow-[0_0_10px_rgba(239,68,68,0.95)] animate-pulse'
-                      : 'bg-stone-900 border-stone-700'
+                      ? 'bg-red-700/90 border-red-400/70 shadow-[0_0_5px_rgba(220,38,38,0.55)]'
+                      : 'bg-stone-950 border-stone-700'
                   }`}
                 />
               );
@@ -368,7 +368,7 @@ export const FloorIndicator: React.FC<FloorIndicatorProps> = React.memo(({
           title={isPaused ? 'ゲームを再開する' : '一時停止する'}
           className={`p-1.5 rounded border transition-colors cursor-pointer shrink-0 flex items-center justify-center ${
             isPaused
-              ? 'bg-amber-500/20 border-amber-400 text-amber-300 shadow-[0_0_8px_rgba(245,158,11,0.5)] animate-pulse'
+              ? 'bg-amber-950/60 border-amber-500 text-amber-300'
               : 'bg-stone-900 hover:bg-stone-800 border-stone-700 text-stone-300'
           } ${
             gameState === 'TITLE' || gameState === 'GAMEOVER' || gameState === 'CLEAR'

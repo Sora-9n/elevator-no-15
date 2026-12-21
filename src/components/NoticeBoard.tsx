@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import type { NoticeRule, ScrapMemo } from '../types/game';
-import { ClipboardList, BookOpen, ChevronRight } from 'lucide-react';
+import { ClipboardList, BookOpen, ChevronRight, FileText } from 'lucide-react';
 import { soundManager } from '../utils/SoundManager';
 
 interface NoticeBoardProps {
@@ -48,7 +48,7 @@ export const NoticeBoard: React.FC<NoticeBoardProps> = React.memo(({
         </div>
 
         {/* 公式通達のタイトルボタン一覧 */}
-        <div className="flex-1 flex flex-col gap-1.5 overflow-y-auto pr-0.5 min-h-0">
+        <div className="flex-1 flex flex-col gap-2.5 pt-1.5 overflow-y-auto pr-0.5 min-h-0">
           {unlockedRules.map((rule) => {
             const isNew = !readRuleIds.includes(rule.id);
 
@@ -61,11 +61,16 @@ export const NoticeBoard: React.FC<NoticeBoardProps> = React.memo(({
                   soundManager.playButtonClick('PAPER');
                   onOpenRule(rule);
                 }}
-                className="w-full text-left px-2.5 py-2 rounded-xs border transition-all flex items-center justify-between gap-1.5 cursor-pointer shrink-0 aged-paper border-stone-600 text-stone-900 hover:brightness-105 shadow-md"
+                className="relative w-full text-left px-2.5 py-2.5 rounded-none border transition-all flex items-center justify-between gap-1.5 cursor-pointer shrink-0 aged-paper border-stone-600/90 text-stone-900 hover:brightness-105 shadow-[0_3px_8px_rgba(0,0,0,0.62)]"
               >
+                {/* 上部中央の半透明マスキングテープ */}
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none notice-tape absolute -top-1.5 left-1/2 -translate-x-1/2 w-10 h-2.5 rotate-[-1.5deg]"
+                />
                 <div className="flex items-center gap-1.5 min-w-0 flex-1">
                   {isNew && (
-                    <span className="shrink-0 bg-red-800 border border-red-400/60 text-stone-100 text-[9px] font-mincho font-black px-1.5 py-0.5 tracking-widest animate-pulse whitespace-nowrap">
+                    <span className="shrink-0 bg-red-900 border border-red-400/50 text-stone-100 text-[9px] font-mincho font-black px-1.5 py-0.5 tracking-widest whitespace-nowrap">
                       未読
                     </span>
                   )}
@@ -73,7 +78,7 @@ export const NoticeBoard: React.FC<NoticeBoardProps> = React.memo(({
                     {rule.shortTitle}
                   </span>
                 </div>
-                <ChevronRight className="w-3.5 h-3.5 shrink-0 text-stone-700" />
+                <ChevronRight className="w-3.5 h-3.5 shrink-0 text-stone-600/75" />
               </button>
             );
           })}
@@ -99,18 +104,22 @@ export const NoticeBoard: React.FC<NoticeBoardProps> = React.memo(({
             }}
             className={`w-full py-1.5 px-2.5 rounded-xs border text-[11px] font-mincho font-bold tracking-wider flex items-center justify-between gap-1.5 transition-colors cursor-pointer ${
               isBloodyMemo
-                ? 'bg-red-950/90 hover:bg-red-900/90 border-red-800/90 text-red-200 shadow-[0_2px_10px_rgba(127,29,29,0.45)]'
+                ? 'bg-red-950/90 hover:bg-red-900/90 border-red-800/90 text-red-200 shadow-inner'
                 : 'bg-stone-900/95 hover:bg-stone-800 border-stone-600 text-stone-200 shadow-inner'
             }`}
           >
             <span className="flex items-center gap-1.5 min-w-0 truncate">
-              <span className="shrink-0 text-[10px]">{isBloodyMemo ? '🩸' : '📄'}</span>
+              <FileText
+                className={`w-3.5 h-3.5 shrink-0 ${
+                  isBloodyMemo ? 'text-red-400' : 'text-stone-400'
+                }`}
+              />
               <span className="truncate">{activeScrapMemo.buttonLabel}</span>
             </span>
             {isMemoUnread && (
               <span
-                className={`shrink-0 text-white text-[9px] font-black px-1.5 py-0.2 tracking-widest animate-pulse ${
-                  isBloodyMemo ? 'bg-red-600' : 'bg-amber-700'
+                className={`shrink-0 text-stone-100 text-[9px] font-black px-1.5 py-0.2 tracking-widest ${
+                  isBloodyMemo ? 'bg-red-800' : 'bg-amber-800'
                 }`}
               >
                 未読
@@ -169,7 +178,7 @@ export const MobileDocButtons: React.FC<MobileDocButtonsProps> = React.memo(({
 
   return (
     <div className="flex flex-col justify-between gap-1 h-full min-w-0">
-      {/* 📋 保安通達（未読バッジ付） */}
+      {/* 保安通達（未読バッジ付） */}
       <button
         id="mobile-btn-notices"
         type="button"
@@ -180,17 +189,20 @@ export const MobileDocButtons: React.FC<MobileDocButtonsProps> = React.memo(({
         className="relative flex-1 min-h-[34px] px-1.5 py-0.5 rounded border border-stone-600 aged-paper text-stone-950 font-mincho font-extrabold text-[11px] flex flex-col items-center justify-center gap-0.5 cursor-pointer active:scale-95 transition-transform shadow"
       >
         {unreadRuleCount > 0 && (
-          <span className="absolute -top-1.5 -right-1 bg-red-700 border border-red-300 text-white text-[9px] font-black px-1.5 py-0.2 rounded-full animate-pulse shadow">
+          <span className="absolute -top-1.5 -right-1 bg-red-800 border border-red-400/70 text-stone-100 text-[9px] font-black px-1.5 py-0.2 rounded-full shadow">
             未読{unreadRuleCount}
           </span>
         )}
-        <span className="leading-tight">📋 保安通達</span>
+        <span className="flex items-center gap-1 leading-tight">
+          <ClipboardList className="w-3 h-3 text-stone-800 shrink-0" />
+          <span>保安通達</span>
+        </span>
         <span className="text-[9px] text-stone-700 font-bold leading-none">
           全{unlockedRules.length}通を確認
         </span>
       </button>
 
-      {/* 📖 運行手引書 */}
+      {/* 運行手引書 */}
       <button
         id="mobile-btn-manual"
         type="button"
@@ -200,7 +212,8 @@ export const MobileDocButtons: React.FC<MobileDocButtonsProps> = React.memo(({
         }}
         className="flex-1 min-h-[30px] px-1.5 py-0.5 rounded border border-amber-700/70 bg-stone-900 hover:bg-stone-800 text-stone-200 font-mincho font-bold text-[11px] flex items-center justify-center gap-1 cursor-pointer active:scale-95 transition-transform shadow-inner"
       >
-        <span>📖 運行手引書</span>
+        <BookOpen className="w-3 h-3 text-amber-500 shrink-0" />
+        <span>運行手引書</span>
       </button>
 
       {/* 15F待機所の紙片（1枚のみ・タップで直接表示） */}
@@ -213,23 +226,30 @@ export const MobileDocButtons: React.FC<MobileDocButtonsProps> = React.memo(({
         }}
         className={`relative flex-1 min-h-[32px] px-1.5 py-0.5 rounded border font-mincho font-extrabold text-[11px] flex flex-col items-center justify-center gap-0 cursor-pointer active:scale-95 transition-transform ${
           isBloodyMemo
-            ? 'border-red-700 bg-red-950/95 text-red-100 shadow-[0_0_12px_rgba(185,28,28,0.55)]'
+            ? 'border-red-800 bg-red-950/95 text-red-100 shadow-inner'
             : 'border-stone-600 bg-stone-900/95 text-stone-200 shadow-inner'
         }`}
       >
         {isMemoUnread && (
           <span
-            className={`absolute -top-1.5 -right-1 border text-white text-[9px] font-black px-1.5 py-0.2 rounded-full animate-pulse ${
+            className={`absolute -top-1.5 -right-1 border text-stone-100 text-[9px] font-black px-1.5 py-0.2 rounded-full ${
               isBloodyMemo
-                ? 'bg-red-600 border-red-200'
-                : 'bg-amber-700 border-amber-300'
+                ? 'bg-red-800 border-red-400/70'
+                : 'bg-amber-800 border-amber-400/70'
             }`}
           >
             未読
           </span>
         )}
-        <span className="truncate leading-tight">
-          {isBloodyMemo ? '🩸 走り書き' : '📄 日誌の切れ端'}
+        <span className="flex items-center gap-1 truncate leading-tight max-w-full">
+          <FileText
+            className={`w-3 h-3 shrink-0 ${
+              isBloodyMemo ? 'text-red-400' : 'text-stone-400'
+            }`}
+          />
+          <span className="truncate">
+            {isBloodyMemo ? '走り書き' : '日誌の切れ端'}
+          </span>
         </span>
       </button>
     </div>

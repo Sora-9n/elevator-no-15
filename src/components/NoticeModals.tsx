@@ -47,11 +47,11 @@ export const NoticeModals: React.FC<NoticeModalsProps> = React.memo(({
         >
           {/* 検問中（JUDGING）に開いている場合は背後の迫る猶予警告を表示 */}
           {gameState === 'JUDGING' && (
-            <div className="mb-2 sm:mb-3 bg-stone-950/95 border-2 border-red-700 text-red-100 px-3 py-1.5 rounded-xs text-[11px] sm:text-xs font-mincho font-bold flex items-center gap-2 shadow-[0_0_24px_rgba(185,28,28,0.85)] animate-pulse max-w-lg w-full justify-between shrink-0">
+            <div className="mb-2 sm:mb-3 bg-stone-950/95 border border-red-800 text-red-100 px-3 py-1.5 rounded-xs text-[11px] sm:text-xs font-mincho font-bold flex items-center gap-2 max-w-lg w-full justify-between shrink-0">
               <span className="tracking-wider truncate">
-                【監視室警告】検閲制限時間が迫っている。速やかに照合を完了しろ。
+                監視室警告：検閲制限時間が迫っている。速やかに照合を完了しろ。
               </span>
-              <span className="border-l border-red-800 pl-2 font-seven-seg text-xs sm:text-sm text-amber-400 shrink-0">
+              <span className="border-l border-red-900 pl-2 font-seven-seg text-xs sm:text-sm text-amber-400 shrink-0">
                 猶予 {(judgingTimeLeftMs / 1000).toFixed(1)}s
               </span>
             </div>
@@ -183,7 +183,7 @@ export const NoticeModals: React.FC<NoticeModalsProps> = React.memo(({
                         >
                           <div className="flex items-center gap-2 min-w-0 flex-1">
                             {isNew && (
-                              <span className="shrink-0 bg-red-800 text-stone-100 text-[9px] font-black px-1.5 py-0.5 tracking-widest animate-pulse">
+                              <span className="shrink-0 bg-red-900 text-stone-100 text-[9px] font-black px-1.5 py-0.5 tracking-widest">
                                 未読
                               </span>
                             )}
@@ -230,7 +230,7 @@ export const NoticeModals: React.FC<NoticeModalsProps> = React.memo(({
 
                   <div className="border-2 p-3 rounded-xs mb-4 font-mincho bg-red-900/15 border-red-800/80 text-red-950">
                     <div className="text-[11px] font-bold opacity-80 mb-0.5">
-                      【絶対遵守事項】
+                      絶対遵守事項
                     </div>
                     <div className="text-sm font-extrabold">
                       {modalState.rule.highlightWarning}
@@ -280,7 +280,7 @@ export const NoticeModals: React.FC<NoticeModalsProps> = React.memo(({
                   <div className="flex items-center justify-between border-b-2 border-stone-800 pb-2.5 mb-3 pr-8">
                     <div>
                       <span className="text-[11px] font-bold text-stone-700 tracking-wider block">
-                        管理室 保安統制課 — 乗務規程（機密第15號）
+                        管理室 保安統制課・乗務規程（機密第15號）
                       </span>
                       <h3 className="text-lg md:text-xl font-extrabold text-stone-950 tracking-wide mt-0.5">
                         第十五號昇降機 運行手引書
@@ -295,7 +295,7 @@ export const NoticeModals: React.FC<NoticeModalsProps> = React.memo(({
                   <div className="border-2 border-stone-800 divide-y divide-stone-700/80 bg-stone-900/5 text-xs leading-relaxed">
                     <div className="p-2 sm:p-2.5">
                       <div className="font-extrabold text-stone-950 mb-0.5 flex items-center justify-between">
-                        <span>【第一条：扉の開閉と身元検閲】</span>
+                        <span>第一条　扉の開閉と身元検閲</span>
                         <span className="text-[10px] font-bold text-red-900 border border-red-800/60 px-1.5 py-0.2">
                           基本規程
                         </span>
@@ -307,7 +307,7 @@ export const NoticeModals: React.FC<NoticeModalsProps> = React.memo(({
 
                     <div className="p-2 sm:p-2.5">
                       <div className="font-extrabold text-stone-950 mb-0.5 flex items-center justify-between">
-                        <span>【第二条：急速換気装置の運用】</span>
+                        <span>第二条　急速換気装置の運用</span>
                         <span className="text-[10px] font-bold text-stone-800 border border-stone-700 px-1.5 py-0.2">
                           車内設備
                         </span>
@@ -319,7 +319,7 @@ export const NoticeModals: React.FC<NoticeModalsProps> = React.memo(({
 
                     <div className="p-2 sm:p-2.5">
                       <div className="font-extrabold text-stone-950 mb-0.5 flex items-center justify-between">
-                        <span>【第三条：非常ベル連動・防衛レーザー】</span>
+                        <span>第三条　非常ベル連動・防衛レーザー</span>
                         <span className="text-[10px] font-bold text-red-900 border border-red-800/60 px-1.5 py-0.2">
                           中・低層規程
                         </span>
@@ -331,7 +331,7 @@ export const NoticeModals: React.FC<NoticeModalsProps> = React.memo(({
 
                     <div className="p-2 sm:p-2.5">
                       <div className="font-extrabold text-stone-950 mb-0.5 flex items-center justify-between">
-                        <span>【第四条：通達の改定と運行停止基準】</span>
+                        <span>第四条　通達の改定と運行停止基準</span>
                         <span className="text-[10px] font-bold text-stone-800 border border-stone-700 px-1.5 py-0.2">
                           懲戒基準
                         </span>
